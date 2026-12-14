@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.2.0 — Semaine 2
+
+### Comparateur (F6)
+
+- Bouton « Comparer » sur les cartes du catalogue et la fiche produit, jusqu'à 3 produits, avec message annoncé au 4e.
+- Barre de comparaison fixe avec retrait par produit et lien vers /comparer.
+- Sélection conservée dans le cookie `compare` (30 jours), tolérant à un cookie corrompu.
+- Page /comparer?ids=… rendue côté serveur : tableau accessible, meilleures valeurs mises en avant, filtre « différences seulement », normalisation de l'URL, bouton « Copier le lien ».
+- Fonctions pures testées (parseCompareIds, toggleCompare, construction du tableau).
+
+### Produits vus récemment (F7)
+
+- Section « Vus récemment » sur l'accueil et la fiche produit, rendue côté serveur.
+- Cookie `recently_viewed` (30 jours), 10 produits maximum, sans doublon, réparé s'il est corrompu.
+
+### Correctifs et interface
+
+- Navigation avec accès à la page panier et compteur d'articles (#50).
+- Thème global inspiré de la maquette éditoriale.
+- Lecture des identifiants numériques du cookie `compare`.
+
 ## v0.1.0 — Semaine 1
 
 ### Catalogue (F1)
