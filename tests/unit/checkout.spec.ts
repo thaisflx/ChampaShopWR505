@@ -2,8 +2,11 @@ import { describe, it, expect } from 'vitest'
 import {
   CHECKOUT_STEPS,
   SHIPPING_FIELDS,
+  getNextStep,
+  getPreviousStep,
   getStepTitle,
   listShippingErrors,
+  parseStep,
   validateShipping,
 } from '../../utils/checkout'
 import type { ShippingFormData } from '../../types/checkout'
@@ -132,4 +135,58 @@ describe('getStepTitle', () => {
       expect(getStepTitle(step)).toBe('Commande · ChampaShop')
     },
   )
+})
+
+describe('parseStep', () => {
+  it("lit l'étape demandée", () => {
+    expect(parseStep('4', 5)).toBe(4)
+    expect(parseStep('1', 5)).toBe(1)
+  })
+
+  it.each([undefined, null, '', 'abc', '0', '-2', '1.5', 3.5])(
+    'renvoie 1 pour la valeur invalide %j',
+    (raw) => {
+      expect(parseStep(raw, 5)).toBe(1)
+    },
+  )
+
+  it("prend la première valeur d'un paramètre répété", () => {
+    expect(parseStep(['4', '1'], 5)).toBe(4)
+  })
+
+  it("plafonne à l'étape la plus avancée atteinte", () => {
+    expect(parseStep('5', 3)).toBe(3)
+    expect(parseStep('4', 1)).toBe(1)
+  })
+
+  it('ne dépasse jamais la dernière étape et vaut au moins 1', () => {
+    expect(parseStep('9', 99)).toBe(5)
+    expect(parseStep('3', 0)).toBe(1)
+  })
+
+  it("remplace l'étape Connexion (2) par Coordonnées (3)", () => {
+    expect(parseStep('2', 5)).toBe(3)
+  })
+})
+
+describe('getNextStep', () => {
+  it.each([
+    [1, 3],
+    [3, 4],
+    [4, 5],
+    [5, 5],
+  ])('après %i vient %i', (step, expected) => {
+    expect(getNextStep(step)).toBe(expected)
+  })
+})
+
+describe('getPreviousStep', () => {
+  it.each([
+    [5, 4],
+    [4, 3],
+    [3, 1],
+    [1, 1],
+  ])('avant %i vient %i', (step, expected) => {
+    expect(getPreviousStep(step)).toBe(expected)
+  })
 })

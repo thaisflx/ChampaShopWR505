@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { parsePositiveInt } from './params'
 import type {
   CheckoutStep,
   ShippingErrorItem,
@@ -108,4 +109,31 @@ export function getStepTitle(step: number): string {
   const current = CHECKOUT_STEPS.find((item) => item.id === step)
   if (!current) return 'Commande · ChampaShop'
   return `Étape ${current.id} sur ${CHECKOUT_STEPS.length} – ${current.label} · ChampaShop`
+}
+
+const FIRST_STEP = 1
+const LOGIN_STEP = 2
+const DETAILS_STEP = 3
+const LAST_STEP = CHECKOUT_STEPS.length
+
+/**
+ * Lit l'étape demandée dans `?etape=`. Renvoie 1 si la valeur est invalide,
+ * plafonne à l'étape la plus avancée déjà atteinte et saute l'étape
+ * Connexion (2), déjà couverte par le middleware auth.
+ */
+export function parseStep(raw: unknown, maxReached: number): number {
+  const requested = parsePositiveInt(raw) ?? FIRST_STEP
+  const ceiling = Math.min(Math.max(maxReached, FIRST_STEP), LAST_STEP)
+  const step = Math.min(requested, ceiling)
+  return step === LOGIN_STEP ? DETAILS_STEP : step
+}
+
+export function getNextStep(step: number): number {
+  if (step === FIRST_STEP) return DETAILS_STEP
+  return Math.min(step + 1, LAST_STEP)
+}
+
+export function getPreviousStep(step: number): number {
+  if (step === DETAILS_STEP) return FIRST_STEP
+  return Math.max(step - 1, FIRST_STEP)
 }
