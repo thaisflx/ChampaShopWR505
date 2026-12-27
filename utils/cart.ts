@@ -95,3 +95,30 @@ export function productToCartItem(
     stock: product.stock,
   }
 }
+
+// Fusion à la connexion : plus grande quantité si le produit est des deux côtés,
+// plafonnée au stock ; un produit d'un seul côté est conservé.
+
+export function mergeCarts(
+  guest: CartItem[],
+  account: CartItem[],
+  stockById: Record<number, number>,
+): CartItem[] {
+  const merged = new Map<number, CartItem>()
+
+  for (const item of [...guest, ...account]) {
+    const existing = merged.get(item.productId)
+    const quantity = existing
+      ? Math.max(existing.quantity, item.quantity)
+      : item.quantity
+    merged.set(item.productId, { ...(existing ?? item), quantity })
+  }
+
+  const result: CartItem[] = []
+  for (const item of merged.values()) {
+    const stock = stockById[item.productId] ?? item.stock
+    const quantity = Math.min(item.quantity, stock)
+    if (quantity > 0) result.push({ ...item, stock, quantity })
+  }
+  return result
+}
