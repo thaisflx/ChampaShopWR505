@@ -122,3 +122,21 @@ export function mergeCarts(
   }
   return result
 }
+
+// Nombre d'articles apportés par le panier du compte : ce que le panier
+// fusionné contient en plus du panier invité, produit par produit.
+export function countAddedItems(guest: CartItem[], merged: CartItem[]): number {
+  return merged.reduce((sum, item) => {
+    const before =
+      guest.find((g) => g.productId === item.productId)?.quantity ?? 0
+    return sum + Math.max(0, item.quantity - before)
+  }, 0)
+}
+
+// Message annoncé après la fusion (null s'il n'y a rien à annoncer).
+export function mergeNotice(added: number): string | null {
+  if (added <= 0) return null
+  if (added === 1)
+    return '1 article de votre compte a été ajouté à votre panier'
+  return `${added} articles de votre compte ont été ajoutés à votre panier`
+}
