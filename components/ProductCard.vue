@@ -16,7 +16,7 @@ const discountLabel = computed(() =>
       <div class="product-card__media">
         <img
           :src="product.thumbnail"
-          :alt="product.title"
+          alt=""
           width="300"
           height="300"
           loading="lazy"
