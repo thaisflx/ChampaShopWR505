@@ -175,10 +175,20 @@ onBeforeRouteLeave(() => {
       </div>
 
       <div class="checkout__actions">
-        <button v-if="showPageBack" type="button" @click="goBack">
+        <button
+          v-if="showPageBack"
+          type="button"
+          class="checkout__back"
+          @click="goBack"
+        >
           Retour
         </button>
-        <button v-if="showPageContinue" type="button" @click="goNext">
+        <button
+          v-if="showPageContinue"
+          type="button"
+          class="checkout__next"
+          @click="goNext"
+        >
           Continuer
         </button>
       </div>
@@ -187,42 +197,20 @@ onBeforeRouteLeave(() => {
 </template>
 
 <style scoped>
+/* Couleurs, filets et boutons : voir « Tunnel de commande » dans
+   assets/css/style.css. Ici, seulement la mise en page. */
 .checkout__title:focus {
   outline: none;
 }
 
-.checkout__title:focus-visible {
-  outline: 3px solid #1a4fd8;
-  outline-offset: 4px;
-}
-
-.checkout__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .checkout__item {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #e0e0e0;
 }
 
 .checkout__item-info {
   flex: 1;
-}
-
-.checkout__item-title,
-.checkout__item-price {
-  margin: 0;
-}
-
-.checkout__item-qty {
-  display: grid;
-  gap: 0.25rem;
+  min-width: 0;
 }
 
 .checkout__item-qty input {
@@ -233,23 +221,10 @@ onBeforeRouteLeave(() => {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.25rem 1rem;
-  margin-top: 1.5rem;
 }
 
 .checkout__total-label,
 .checkout__total-value {
-  font-weight: 700;
   font-size: 1.25rem;
-}
-
-.checkout__confirmation-message {
-  font-weight: 700;
-  font-size: 1.25rem;
-}
-
-.checkout__actions {
-  display: flex;
-  gap: 1rem;
-  margin-top: 1.5rem;
 }
 </style>

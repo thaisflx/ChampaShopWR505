@@ -74,19 +74,11 @@ const cartStore = useCartStore()
   top: 0.5rem;
   left: 0.5rem;
   z-index: 1000;
-  padding: 0.75rem 1rem;
-  background: #1a1a1a;
-  color: #fff;
-  font-weight: 700;
-  text-decoration: none;
-  border-radius: 0.25rem;
   transform: translateY(-200%);
 }
 
 .skip-link:focus {
   transform: none;
-  outline: 3px solid #ffbf47;
-  outline-offset: 2px;
 }
 
 /* Le <main> ne reçoit le focus que par le lien d'évitement : pas de contour. */
