@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.1 — Hotfix
+
+### Corrigé
+
+- Cartes produit : le nom du produit n'est plus lu deux fois par les lecteurs d'écran, l'image est décorative (`alt=""`) (#64).
+
 ## v0.2.0 — Semaine 2
 
 ### Comparateur (F6)
