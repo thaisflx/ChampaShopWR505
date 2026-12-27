@@ -31,7 +31,7 @@ function applyPromoCode(): void {
           <img
             v-if="item.thumbnail"
             :src="item.thumbnail"
-            :alt="item.title"
+            alt=""
             width="64"
             height="64"
           />
@@ -43,7 +43,9 @@ function applyPromoCode(): void {
           </div>
 
           <label class="cart__item-qty">
-            Quantité
+            <span>
+              Quantité<span class="visually-hidden"> de {{ item.title }}</span>
+            </span>
             <input
               type="number"
               min="1"
@@ -61,7 +63,11 @@ function applyPromoCode(): void {
             Quantité maximale en stock ({{ item.stock }})
           </p>
 
-          <button type="button" @click="cartStore.removeItem(item.productId)">
+          <button
+            type="button"
+            :aria-label="`Retirer ${item.title} du panier`"
+            @click="cartStore.removeItem(item.productId)"
+          >
             Retirer
           </button>
         </li>

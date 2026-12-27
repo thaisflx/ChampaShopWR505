@@ -26,6 +26,12 @@ const showPaymentError = ref(false)
 const submitting = ref(false)
 const submitError = ref('')
 
+const paymentLabel = computed(
+  () =>
+    PAYMENT_OPTIONS.find((option) => option.value === checkoutStore.payment)
+      ?.label ?? 'Non choisi',
+)
+
 const shippingLabel = computed(() =>
   cartStore.summary.shippingCents === 0
     ? 'Offerte'
@@ -108,6 +114,9 @@ async function onSubmit(): Promise<void> {
     <dl class="payment-step__summary">
       <dt>Livraison standard</dt>
       <dd>{{ shippingLabel }}</dd>
+
+      <dt>Paiement</dt>
+      <dd>{{ paymentLabel }}</dd>
 
       <dt class="payment-step__total">Total</dt>
       <dd class="payment-step__total">
