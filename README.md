@@ -143,6 +143,18 @@ Le workflow `.github/workflows/ci.yml` s'exécute sur chaque PR et chaque push v
 
 **Limite.** Cette stratégie suppose un catalogue de taille modeste. Avec des dizaines de milliers de produits, il faudrait un filtre prix côté serveur : une route serveur Nuxt (`server/api/`) qui mettrait en cache le catalogue, ou une API qui supporte le filtre.
 
+### Avis : pourcentages qui totalisent 100 %
+
+L'histogramme des avis affiche un pourcentage entier par note. En arrondissant chaque pourcentage séparément, la somme peut donner 99 % ou 101 % (trois notes à 33,33 % donnent 33 + 33 + 33 = 99).
+
+`computeRatingDistribution` (`utils/reviews.ts`) utilise la **méthode du plus fort reste** :
+
+1. chaque pourcentage est arrondi à l'entier inférieur ;
+2. on calcule combien de points manquent pour atteindre 100 ;
+3. ces points sont donnés un par un aux notes dont la partie décimale perdue est la plus grande. À égalité, la meilleure note passe en premier, pour un résultat toujours identique.
+
+Exemple avec le jeu de test (`tests/fixtures/reviews.json`, 60 avis) : 36,67 / 28,33 / 15 / 11,67 / 8,33 donnent 36 / 28 / 15 / 11 / 8 = 98 %. Les deux points manquants vont aux restes de 0,67 (5★ et 2★), soit 37 / 28 / 15 / 12 / 8 = 100 %. Sans aucun avis, tous les pourcentages valent 0.
+
 ## Utilisation de l'IA
 
 L'usage de l'IA est autorisé et documenté par chaque membre dans `docs/ai-usage/<prenom>.md`.
