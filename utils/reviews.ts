@@ -73,12 +73,19 @@ export function computeRatingDistribution(
   )
   if (total === 0) return distribution
 
-  const exact = RATINGS.map((rating) => ({
-    rating,
-    value: (distribution[rating].count / total) * 100,
-  }))
-  for (const { rating, value } of exact) {
-    distribution[rating].percent = Math.floor(value)
+  // Calcul en nombres entiers : (count * 100) / total en flottants donne
+  // parfois 28,999999999999996 au lieu de 29, ce qui fausse l'arrondi et
+  // l'ordre des restes. Avec Math.floor et %, tout reste exact.
+  const exact = RATINGS.map((rating) => {
+    const scaled = distribution[rating].count * 100
+    return {
+      rating,
+      floor: Math.floor(scaled / total),
+      remainder: scaled % total,
+    }
+  })
+  for (const { rating, floor } of exact) {
+    distribution[rating].percent = floor
   }
 
   const assigned = RATINGS.reduce(
@@ -86,7 +93,7 @@ export function computeRatingDistribution(
     0,
   )
   // RATINGS va de 5 à 1 et sort() est stable : à reste égal, la meilleure note reste devant.
-  const byRemainder = [...exact].sort((a, b) => (b.value % 1) - (a.value % 1))
+  const byRemainder = [...exact].sort((a, b) => b.remainder - a.remainder)
   for (let i = 0; i < 100 - assigned; i++) {
     distribution[byRemainder[i]!.rating].percent++
   }
@@ -126,12 +133,15 @@ export function sortReviews(
   })
 }
 
-/** Garde les avis dont la note est dans `ratings`. Liste vide : aucun filtre. */
+/**
+ * Garde les avis dont la note est dans `ratings`. Liste vide : aucun filtre.
+ * Renvoie toujours un nouveau tableau, comme sortReviews.
+ */
 export function filterReviews(
   reviews: PublicReview[],
   ratings: number[],
 ): PublicReview[] {
-  if (ratings.length === 0) return reviews
+  if (ratings.length === 0) return [...reviews]
   return reviews.filter((review) => ratings.includes(review.rating))
 }
 

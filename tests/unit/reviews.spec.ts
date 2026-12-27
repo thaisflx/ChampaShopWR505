@@ -116,6 +116,28 @@ describe('computeRatingDistribution', () => {
     expect(RATINGS.map((r) => d[r].percent)).toEqual([37, 28, 15, 12, 8])
   })
 
+  it('respecte la règle d’égalité malgré les erreurs des flottants', () => {
+    // 23 avis 2★ et 17 avis 1★ sur 40 : 57,5 % et 42,5 %, restes égaux.
+    // Le point manquant doit aller à la meilleure note (2★).
+    // En flottants, 23/40*100 = 57,49999… : la règle était faussée (57/43).
+    const reviews = [
+      ...Array.from({ length: 23 }, () => review(2, '')),
+      ...Array.from({ length: 17 }, () => review(1, '')),
+    ]
+    const d = computeRatingDistribution(reviews)
+    expect([d[2].percent, d[1].percent]).toEqual([58, 42])
+  })
+
+  it('calcule 29 % exactement pour 29 avis sur 100', () => {
+    // En flottants, 29/100*100 = 28,999999999999996.
+    const reviews = [
+      ...Array.from({ length: 29 }, () => review(5, '')),
+      ...Array.from({ length: 71 }, () => review(4, '')),
+    ]
+    const d = computeRatingDistribution(reviews)
+    expect([d[5].percent, d[4].percent]).toEqual([29, 71])
+  })
+
   it('met tout à 0 sans avis (pas de division par zéro)', () => {
     const d = computeRatingDistribution([])
     for (const rating of RATINGS) {
@@ -205,8 +227,10 @@ describe('filterReviews', () => {
     ])
   })
 
-  it('renvoie tout si aucune note n’est choisie', () => {
-    expect(filterReviews(reviews, [])).toEqual(reviews)
+  it('renvoie tout si aucune note n’est choisie, dans un nouveau tableau', () => {
+    const result = filterReviews(reviews, [])
+    expect(result).toEqual(reviews)
+    expect(result).not.toBe(reviews)
   })
 
   it('renvoie une liste vide si aucun avis ne correspond', () => {
