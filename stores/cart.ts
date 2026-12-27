@@ -8,10 +8,13 @@ import {
   toCartLines,
   toMinimalCartItems,
   productToCartItem,
+  mergeCarts,
+  countAddedItems,
+  mergeNotice as buildMergeNotice,
   type CartItem,
   type MinimalCartItem,
 } from '~/utils/cart'
-import type { Product } from '~/types/dummyjson'
+import type { Product, UserCartsResponse } from '~/types/dummyjson'
 
 const CART_COOKIE_NAME = 'champashop_cart'
 const CART_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 30 // 30 jours
@@ -27,22 +30,19 @@ export const useCartStore = defineStore('cart', () => {
   const promoCode = ref<string | undefined>(undefined)
   const hydrated = ref(false)
 
-  // Reconstruit le panier affiché à partir du cookie minimal, en
-  // re-téléchargeant chaque produit (titre, prix, stock, image).
-  async function hydrate(): Promise<void> {
-    if (hydrated.value) return
-    if (cartCookie.value.length === 0) {
-      hydrated.value = true
-      return
-    }
+  const mergeNotice = ref<string | null>(null)
+
+  // Télécharge chaque produit (titre, prix, catégorie, stock, image) et le
+  // transforme en article de panier. Un produit introuvable est ignoré.
+  async function loadCartItems(
+    entries: MinimalCartItem[],
+  ): Promise<CartItem[]> {
     const results = await Promise.all(
-      cartCookie.value.map(async (entry) => {
+      entries.map(async (entry) => {
         try {
           const product = await $fetch<Product>(
             `/products/${entry.productId}`,
-            {
-              baseURL: API_BASE,
-            },
+            { baseURL: API_BASE },
           )
           return {
             ...productToCartItem(product),
@@ -53,8 +53,42 @@ export const useCartStore = defineStore('cart', () => {
         }
       }),
     )
-    items.value = results.filter((item): item is CartItem => item !== null)
+    return results.filter((item): item is CartItem => item !== null)
+  }
+
+  // Reconstruit le panier affiché à partir du cookie minimal.
+  // createSingleFlight : si la fusion demande l'hydratation pendant qu'elle
+  // tourne déjà, on attend la même promesse au lieu de la relancer.
+  const hydrate = createSingleFlight(async (): Promise<void> => {
+    if (hydrated.value) return
+    items.value = await loadCartItems(cartCookie.value)
     hydrated.value = true
+  })
+
+  // À la connexion : fusionne le panier invité avec le panier du compte.
+  // Les paniers DummyJSON n'ont ni catégorie ni stock : on recharge les produits.
+  async function mergeWithAccount(userId: number): Promise<void> {
+    await hydrate()
+    const { carts } = await $fetch<UserCartsResponse>(`/carts/user/${userId}`, {
+      baseURL: API_BASE,
+    })
+    const entries = (carts[0]?.products ?? []).map((product) => ({
+      productId: product.id,
+      quantity: product.quantity,
+    }))
+    if (entries.length === 0) return
+
+    const account = await loadCartItems(entries)
+    const stockById = Object.fromEntries(
+      account.map((item) => [item.productId, item.stock]),
+    )
+    const merged = mergeCarts(items.value, account, stockById)
+    mergeNotice.value = buildMergeNotice(countAddedItems(items.value, merged))
+    items.value = merged
+  }
+
+  function dismissMergeNotice(): void {
+    mergeNotice.value = null
   }
 
   if (import.meta.client) {
@@ -102,6 +136,9 @@ export const useCartStore = defineStore('cart', () => {
     summary,
     hydrated,
     hydrate,
+    mergeNotice,
+    mergeWithAccount,
+    dismissMergeNotice,
     addItem,
     removeItem,
     updateQuantity,
