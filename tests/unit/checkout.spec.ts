@@ -7,6 +7,7 @@ import {
   getStepTitle,
   listShippingErrors,
   parseStep,
+  prefillShipping,
   validateShipping,
 } from '../../utils/checkout'
 import type { ShippingFormData } from '../../types/checkout'
@@ -188,5 +189,49 @@ describe('getPreviousStep', () => {
     [1, 1],
   ])('avant %i vient %i', (step, expected) => {
     expect(getPreviousStep(step)).toBe(expected)
+  })
+})
+
+describe('prefillShipping', () => {
+  const empty: ShippingFormData = {
+    fullName: '',
+    address: '',
+    postalCode: '',
+    city: '',
+    phone: '',
+  }
+  const user = { firstName: 'Emily', lastName: 'Johnson' }
+
+  it('remplit le nom complet avec le prénom et le nom', () => {
+    expect(prefillShipping(empty, user)).toEqual({
+      ...empty,
+      fullName: 'Emily Johnson',
+    })
+  })
+
+  it("n'écrase pas un nom déjà saisi", () => {
+    const current = { ...empty, fullName: 'Marie Curie' }
+    expect(prefillShipping(current, user).fullName).toBe('Marie Curie')
+  })
+
+  it('considère un nom fait d’espaces comme vide', () => {
+    const current = { ...empty, fullName: '   ' }
+    expect(prefillShipping(current, user).fullName).toBe('Emily Johnson')
+  })
+
+  it('garde les autres champs saisis', () => {
+    expect(prefillShipping(validInput, user)).toEqual(validInput)
+  })
+
+  it('ignore une partie vide du nom', () => {
+    expect(
+      prefillShipping(empty, { firstName: ' Emily ', lastName: '' }).fullName,
+    ).toBe('Emily')
+  })
+
+  it('renvoie une copie inchangée sans utilisateur', () => {
+    const result = prefillShipping(validInput, null)
+    expect(result).toEqual(validInput)
+    expect(result).not.toBe(validInput)
   })
 })

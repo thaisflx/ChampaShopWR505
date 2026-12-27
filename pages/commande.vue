@@ -11,6 +11,8 @@ const step = computed(() =>
 )
 const isFirstStep = computed(() => step.value === 1)
 const isLastStep = computed(() => step.value === CHECKOUT_STEPS.length)
+// À l'étape 3, c'est le bouton submit du formulaire qui fait avancer.
+const showPageContinue = computed(() => !isLastStep.value && step.value !== 3)
 const stepLabel = computed(
   () => CHECKOUT_STEPS.find((item) => item.id === step.value)?.label ?? '',
 )
@@ -63,21 +65,78 @@ function goBack(): Promise<void> {
             :key="item.productId"
             class="checkout__item"
           >
-            <span>{{ item.title }} × {{ item.quantity }}</span>
-            <span>
-              {{ formatPrice((item.unitPriceCents * item.quantity) / 100) }}
-            </span>
+            <img
+              v-if="item.thumbnail"
+              :src="item.thumbnail"
+              alt=""
+              width="64"
+              height="64"
+            />
+            <div class="checkout__item-info">
+              <p class="checkout__item-title">{{ item.title }}</p>
+              <p class="checkout__item-price">
+                {{ formatPrice(item.unitPriceCents / 100) }}
+              </p>
+            </div>
+
+            <div class="checkout__item-qty">
+              <label :for="`checkout-qty-${item.productId}`">
+                Quantité de {{ item.title }}
+              </label>
+              <input
+                :id="`checkout-qty-${item.productId}`"
+                type="number"
+                min="1"
+                :max="item.stock"
+                :value="item.quantity"
+                @change="
+                  cartStore.updateQuantity(
+                    item.productId,
+                    Number(($event.target as HTMLInputElement).value),
+                  )
+                "
+              />
+            </div>
+
+            <button
+              type="button"
+              :aria-label="`Retirer ${item.title} du panier`"
+              @click="cartStore.removeItem(item.productId)"
+            >
+              Retirer
+            </button>
           </li>
         </ul>
-        <p class="checkout__total">
-          Total :
-          {{ formatPrice(cartStore.summary.totalCents / 100) }}
-        </p>
+
+        <dl class="checkout__summary">
+          <dt>Sous-total</dt>
+          <dd>{{ formatPrice(cartStore.summary.grossCents / 100) }}</dd>
+
+          <template
+            v-for="discount in cartStore.summary.discounts"
+            :key="discount.id"
+          >
+            <dt>{{ discount.label }}</dt>
+            <dd>−{{ formatPrice(discount.amountCents / 100) }}</dd>
+          </template>
+
+          <dt>Livraison</dt>
+          <dd>
+            {{
+              cartStore.summary.shippingCents === 0
+                ? 'Offerte'
+                : formatPrice(cartStore.summary.shippingCents / 100)
+            }}
+          </dd>
+
+          <dt class="checkout__total-label">Total</dt>
+          <dd class="checkout__total-value">
+            {{ formatPrice(cartStore.summary.totalCents / 100) }}
+          </dd>
+        </dl>
       </div>
 
-      <p v-else-if="step === 3">
-        Le formulaire de coordonnées arrive prochainement.
-      </p>
+      <CheckoutShippingForm v-else-if="step === 3" @valide="goNext" />
       <p v-else-if="step === 4">
         Le choix de la livraison et du paiement arrive prochainement.
       </p>
@@ -87,7 +146,7 @@ function goBack(): Promise<void> {
         <button v-if="!isFirstStep" type="button" @click="goBack">
           Retour
         </button>
-        <button v-if="!isLastStep" type="button" @click="goNext">
+        <button v-if="showPageContinue" type="button" @click="goNext">
           Continuer
         </button>
       </div>
@@ -113,16 +172,42 @@ function goBack(): Promise<void> {
 
 .checkout__item {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 1rem;
-  padding: 0.5rem 0;
+  padding: 0.75rem 0;
   border-bottom: 1px solid #e0e0e0;
 }
 
-.checkout__total {
+.checkout__item-info {
+  flex: 1;
+}
+
+.checkout__item-title,
+.checkout__item-price {
+  margin: 0;
+}
+
+.checkout__item-qty {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.checkout__item-qty input {
+  width: 4rem;
+}
+
+.checkout__summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.checkout__total-label,
+.checkout__total-value {
   font-weight: 700;
   font-size: 1.25rem;
-  text-align: right;
 }
 
 .checkout__actions {

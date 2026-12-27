@@ -8,6 +8,7 @@ import type {
   ShippingFormData,
   ShippingValidation,
 } from '../types/checkout'
+import type { User } from '../types/dummyjson'
 
 export const CHECKOUT_STEPS: readonly CheckoutStep[] = [
   { id: 1, label: 'Panier' },
@@ -136,4 +137,24 @@ export function getNextStep(step: number): number {
 export function getPreviousStep(step: number): number {
   if (step === DETAILS_STEP) return FIRST_STEP
   return Math.max(step - 1, FIRST_STEP)
+}
+
+/**
+ * Pré-remplit les coordonnées à partir du profil connecté, sans jamais
+ * écraser un champ que l'utilisateur a déjà saisi (non vide).
+ * Le profil DummyJSON ne fournit que le prénom et le nom.
+ */
+export function prefillShipping(
+  current: ShippingFormData,
+  user: Pick<User, 'firstName' | 'lastName'> | null,
+): ShippingFormData {
+  if (!user) return { ...current }
+  const fullName = [user.firstName, user.lastName]
+    .map((part) => part.trim())
+    .filter((part) => part !== '')
+    .join(' ')
+  return {
+    ...current,
+    fullName: current.fullName.trim() === '' ? fullName : current.fullName,
+  }
 }
