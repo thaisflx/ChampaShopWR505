@@ -1,5 +1,8 @@
 import { z } from 'zod'
+import { parsePositiveInt } from './params'
+import type { CartItem } from './cart'
 import type {
+  CartAddBody,
   CheckoutStep,
   ShippingErrorItem,
   ShippingErrors,
@@ -7,6 +10,7 @@ import type {
   ShippingFormData,
   ShippingValidation,
 } from '../types/checkout'
+import type { User } from '../types/dummyjson'
 
 export const CHECKOUT_STEPS: readonly CheckoutStep[] = [
   { id: 1, label: 'Panier' },
@@ -108,4 +112,83 @@ export function getStepTitle(step: number): string {
   const current = CHECKOUT_STEPS.find((item) => item.id === step)
   if (!current) return 'Commande · ChampaShop'
   return `Étape ${current.id} sur ${CHECKOUT_STEPS.length} – ${current.label} · ChampaShop`
+}
+
+const FIRST_STEP = 1
+const LOGIN_STEP = 2
+const DETAILS_STEP = 3
+const LAST_STEP = CHECKOUT_STEPS.length
+
+/**
+ * Lit l'étape demandée dans `?etape=`. Renvoie 1 si la valeur est invalide,
+ * plafonne à l'étape la plus avancée déjà atteinte et saute l'étape
+ * Connexion (2), déjà couverte par le middleware auth.
+ */
+export function parseStep(raw: unknown, maxReached: number): number {
+  const requested = parsePositiveInt(raw) ?? FIRST_STEP
+  const ceiling = Math.min(Math.max(maxReached, FIRST_STEP), LAST_STEP)
+  const step = Math.min(requested, ceiling)
+  return step === LOGIN_STEP ? DETAILS_STEP : step
+}
+
+export function getNextStep(step: number): number {
+  if (step === FIRST_STEP) return DETAILS_STEP
+  return Math.min(step + 1, LAST_STEP)
+}
+
+export function getPreviousStep(step: number): number {
+  if (step === DETAILS_STEP) return FIRST_STEP
+  return Math.max(step - 1, FIRST_STEP)
+}
+
+/**
+ * Pré-remplit les coordonnées à partir du profil connecté, sans jamais
+ * écraser un champ que l'utilisateur a déjà saisi (non vide).
+ * Le profil DummyJSON ne fournit que le prénom et le nom.
+ */
+export function prefillShipping(
+  current: ShippingFormData,
+  user: Pick<User, 'firstName' | 'lastName'> | null,
+): ShippingFormData {
+  if (!user) return { ...current }
+  const fullName = [user.firstName, user.lastName]
+    .map((part) => part.trim())
+    .filter((part) => part !== '')
+    .join(' ')
+  return {
+    ...current,
+    fullName: current.fullName.trim() === '' ? fullName : current.fullName,
+  }
+}
+
+/**
+ * Étape réellement affichée. Avec un numéro de commande, on reste sur la
+ * confirmation (le panier vient d'être vidé, rien ne doit être renvoyé) ;
+ * sans numéro, la confirmation est inaccessible et on repart à l'étape 1.
+ */
+export function resolveStep(
+  raw: unknown,
+  maxReached: number,
+  hasOrder: boolean,
+): number {
+  if (hasOrder) return LAST_STEP
+  const step = parseStep(raw, maxReached)
+  return step === LAST_STEP ? FIRST_STEP : step
+}
+
+export function buildCartAddBody(
+  userId: number,
+  items: readonly Pick<CartItem, 'productId' | 'quantity'>[],
+): CartAddBody {
+  return {
+    userId,
+    products: items.map((item) => ({
+      id: item.productId,
+      quantity: item.quantity,
+    })),
+  }
+}
+
+export function formatOrderNumber(id: number): string {
+  return `CMD-${id}`
 }
