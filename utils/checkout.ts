@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { parsePositiveInt } from './params'
+import type { CartItem } from './cart'
 import type {
+  CartAddBody,
   CheckoutStep,
   ShippingErrorItem,
   ShippingErrors,
@@ -157,4 +159,36 @@ export function prefillShipping(
     ...current,
     fullName: current.fullName.trim() === '' ? fullName : current.fullName,
   }
+}
+
+/**
+ * Étape réellement affichée. Avec un numéro de commande, on reste sur la
+ * confirmation (le panier vient d'être vidé, rien ne doit être renvoyé) ;
+ * sans numéro, la confirmation est inaccessible et on repart à l'étape 1.
+ */
+export function resolveStep(
+  raw: unknown,
+  maxReached: number,
+  hasOrder: boolean,
+): number {
+  if (hasOrder) return LAST_STEP
+  const step = parseStep(raw, maxReached)
+  return step === LAST_STEP ? FIRST_STEP : step
+}
+
+export function buildCartAddBody(
+  userId: number,
+  items: readonly Pick<CartItem, 'productId' | 'quantity'>[],
+): CartAddBody {
+  return {
+    userId,
+    products: items.map((item) => ({
+      id: item.productId,
+      quantity: item.quantity,
+    })),
+  }
+}
+
+export function formatOrderNumber(id: number): string {
+  return `CMD-${id}`
 }

@@ -7,12 +7,23 @@ const checkoutStore = useCheckoutStore()
 await callOnce('cart-hydrate', () => cartStore.hydrate())
 
 const step = computed(() =>
-  parseStep(route.query.etape, checkoutStore.maxReachedStep),
+  resolveStep(
+    route.query.etape,
+    checkoutStore.maxReachedStep,
+    checkoutStore.orderNumber !== null,
+  ),
 )
 const isFirstStep = computed(() => step.value === 1)
 const isLastStep = computed(() => step.value === CHECKOUT_STEPS.length)
-// À l'étape 3, c'est le bouton submit du formulaire qui fait avancer.
-const showPageContinue = computed(() => !isLastStep.value && step.value !== 3)
+// Aux étapes 3 et 4, c'est le bouton submit du formulaire qui fait avancer.
+const showPageContinue = computed(
+  () => !isLastStep.value && step.value !== 3 && step.value !== 4,
+)
+// Après la confirmation, on ne revient pas en arrière dans le tunnel.
+const showPageBack = computed(() => !isFirstStep.value && !isLastStep.value)
+const showEmptyCart = computed(
+  () => cartStore.items.length === 0 && checkoutStore.orderNumber === null,
+)
 const stepLabel = computed(
   () => CHECKOUT_STEPS.find((item) => item.id === step.value)?.label ?? '',
 )
@@ -41,11 +52,21 @@ function goNext(): Promise<void> {
 function goBack(): Promise<void> {
   return goToStep(getPreviousStep(step.value))
 }
+
+function goToConfirmation(): Promise<void> {
+  return goToStep(CHECKOUT_STEPS.length)
+}
+
+// Commande terminée : en quittant la page, le tunnel repart de zéro pour
+// la prochaine commande (les changements de ?etape= ne déclenchent pas ceci).
+onBeforeRouteLeave(() => {
+  if (checkoutStore.orderNumber !== null) checkoutStore.reset()
+})
 </script>
 
 <template>
   <section class="checkout">
-    <div v-if="cartStore.items.length === 0" class="checkout__empty">
+    <div v-if="showEmptyCart" class="checkout__empty">
       <h1>Commande</h1>
       <p>Votre panier est vide : ajoutez des produits pour passer commande.</p>
       <NuxtLink to="/produits">Voir le catalogue</NuxtLink>
@@ -137,13 +158,24 @@ function goBack(): Promise<void> {
       </div>
 
       <CheckoutShippingForm v-else-if="step === 3" @valide="goNext" />
-      <p v-else-if="step === 4">
-        Le choix de la livraison et du paiement arrive prochainement.
-      </p>
-      <p v-else>La confirmation de commande arrive prochainement.</p>
+      <CheckoutPaymentStep
+        v-else-if="step === 4"
+        @confirmee="goToConfirmation"
+      />
+
+      <div v-else class="checkout__confirmation">
+        <p class="checkout__confirmation-message">
+          Merci, votre commande est enregistrée
+        </p>
+        <p>
+          Numéro de commande :
+          <strong>{{ checkoutStore.orderNumber }}</strong>
+        </p>
+        <NuxtLink to="/produits">Continuer mes achats</NuxtLink>
+      </div>
 
       <div class="checkout__actions">
-        <button v-if="!isFirstStep" type="button" @click="goBack">
+        <button v-if="showPageBack" type="button" @click="goBack">
           Retour
         </button>
         <button v-if="showPageContinue" type="button" @click="goNext">
@@ -206,6 +238,11 @@ function goBack(): Promise<void> {
 
 .checkout__total-label,
 .checkout__total-value {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.checkout__confirmation-message {
   font-weight: 700;
   font-size: 1.25rem;
 }

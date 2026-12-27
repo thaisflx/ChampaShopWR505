@@ -25,3 +25,24 @@ export interface CheckoutStep {
   id: number
   label: string
 }
+
+// ---------- POST /carts/add (DummyJSON) ----------
+
+export interface CartAddProduct {
+  id: number
+  quantity: number
+}
+
+export interface CartAddBody {
+  userId: number
+  products: CartAddProduct[]
+}
+
+// DummyJSON renvoie le panier simulé ; seul l'id nous sert (numéro de commande).
+export interface CartAddResponse {
+  id: number
+  userId?: number
+  total?: number
+  totalProducts?: number
+  totalQuantity?: number
+}

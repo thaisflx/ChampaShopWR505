@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
   CHECKOUT_STEPS,
+  buildCartAddBody,
+  formatOrderNumber,
   SHIPPING_FIELDS,
   getNextStep,
   getPreviousStep,
@@ -8,9 +10,11 @@ import {
   listShippingErrors,
   parseStep,
   prefillShipping,
+  resolveStep,
   validateShipping,
 } from '../../utils/checkout'
 import type { ShippingFormData } from '../../types/checkout'
+import type { CartItem } from '../../utils/cart'
 
 const validInput: ShippingFormData = {
   fullName: 'Marie Curie',
@@ -233,5 +237,64 @@ describe('prefillShipping', () => {
     const result = prefillShipping(validInput, null)
     expect(result).toEqual(validInput)
     expect(result).not.toBe(validInput)
+  })
+})
+
+describe('resolveStep', () => {
+  it("affiche la confirmation dès qu'une commande existe", () => {
+    expect(resolveStep('4', 5, true)).toBe(5)
+    expect(resolveStep(undefined, 1, true)).toBe(5)
+  })
+
+  it('renvoie à l’étape 1 si la confirmation est demandée sans commande', () => {
+    expect(resolveStep('5', 5, false)).toBe(1)
+  })
+
+  it('se comporte comme parseStep pour les autres étapes', () => {
+    expect(resolveStep('4', 5, false)).toBe(4)
+    expect(resolveStep('2', 5, false)).toBe(3)
+    expect(resolveStep('4', 1, false)).toBe(1)
+  })
+})
+
+describe('buildCartAddBody', () => {
+  it('construit le corps de POST /carts/add', () => {
+    expect(
+      buildCartAddBody(7, [
+        { productId: 12, quantity: 2 },
+        { productId: 30, quantity: 1 },
+      ]),
+    ).toEqual({
+      userId: 7,
+      products: [
+        { id: 12, quantity: 2 },
+        { id: 30, quantity: 1 },
+      ],
+    })
+  })
+
+  it("n'envoie que l'id et la quantité", () => {
+    const item: CartItem = {
+      productId: 5,
+      quantity: 3,
+      title: 'Champagne',
+      category: 'groceries',
+      unitPriceCents: 4500,
+      stock: 10,
+    }
+    expect(buildCartAddBody(1, [item]).products).toEqual([
+      { id: 5, quantity: 3 },
+    ])
+  })
+
+  it('accepte un panier vide', () => {
+    expect(buildCartAddBody(1, [])).toEqual({ userId: 1, products: [] })
+  })
+})
+
+describe('formatOrderNumber', () => {
+  it('préfixe l’id par CMD-', () => {
+    expect(formatOrderNumber(51)).toBe('CMD-51')
+    expect(formatOrderNumber(1)).toBe('CMD-1')
   })
 })
