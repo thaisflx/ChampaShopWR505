@@ -114,6 +114,10 @@ function applyPromoCode(): void {
           {{ formatPrice(cartStore.summary.totalCents / 100) }}
         </dd>
       </dl>
+
+      <NuxtLink to="/commande" class="cart__checkout">
+        Passer la commande
+      </NuxtLink>
     </template>
   </section>
 </template>
@@ -152,5 +156,26 @@ function applyPromoCode(): void {
 .cart__total-value {
   font-weight: 700;
   font-size: 1.25rem;
+}
+
+.cart__checkout {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  background: #1a4fd8;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+
+.cart__checkout:hover {
+  background: #133a9e;
+}
+
+.cart__checkout:focus-visible {
+  outline: 3px solid #1a4fd8;
+  outline-offset: 3px;
 }
 </style>

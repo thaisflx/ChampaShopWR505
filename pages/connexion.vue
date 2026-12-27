@@ -37,7 +37,7 @@ async function onSubmit(): Promise<void> {
 </script>
 
 <template>
-  <main class="login">
+  <section class="login">
     <h1>Connexion</h1>
 
     <form novalidate @submit.prevent="onSubmit">
@@ -49,6 +49,8 @@ async function onSubmit(): Promise<void> {
           type="text"
           autocomplete="username"
           required
+          :aria-invalid="errorMessage ? 'true' : undefined"
+          :aria-describedby="errorMessage ? 'login-error' : undefined"
         />
       </div>
 
@@ -60,10 +62,12 @@ async function onSubmit(): Promise<void> {
           type="password"
           autocomplete="current-password"
           required
+          :aria-invalid="errorMessage ? 'true' : undefined"
+          :aria-describedby="errorMessage ? 'login-error' : undefined"
         />
       </div>
 
-      <p v-if="errorMessage" class="login__error" role="alert">
+      <p v-if="errorMessage" id="login-error" class="login__error" role="alert">
         {{ errorMessage }}
       </p>
 
@@ -73,7 +77,7 @@ async function onSubmit(): Promise<void> {
     </form>
 
     <p class="login__hint">Compte de démo : emilys / emilyspass</p>
-  </main>
+  </section>
 </template>
 
 <style scoped>
