@@ -4,10 +4,13 @@ export default defineConfig({
   test: {
     coverage: {
       provider: 'v8',
-      include: ['utils/promotions.ts'],
+      include: ['utils/**/*.ts'],
       thresholds: {
-        lines: 90,
-        branches: 90,
+        'utils/promotions.ts': {
+          lines: 90,
+          branches: 90,
+          functions: 90,
+        },
       },
     },
   },
