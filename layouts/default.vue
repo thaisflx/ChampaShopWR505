@@ -23,6 +23,18 @@ const cartStore = useCartStore()
       </nav>
     </header>
 
+    <!-- Région live toujours présente : le message est annoncé dès qu'il apparaît -->
+    <div class="layout__notice">
+      <p role="status">{{ cartStore.mergeNotice }}</p>
+      <button
+        v-if="cartStore.mergeNotice"
+        type="button"
+        @click="cartStore.dismissMergeNotice()"
+      >
+        Fermer
+      </button>
+    </div>
+
     <main id="contenu" class="layout__main" tabindex="-1">
       <slot />
     </main>
@@ -84,6 +96,29 @@ const cartStore = useCartStore()
 /* Le <main> ne reçoit le focus que par le lien d'évitement : pas de contour. */
 .layout__main:focus {
   outline: none;
+}
+
+.layout__notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1200px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.layout__notice p {
+  margin: 0;
+}
+
+.layout__notice:has(p:not(:empty)) {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--ink);
 }
 
 .layout__main {

@@ -9,6 +9,7 @@ export interface UseAuth {
 export function useAuth(): UseAuth {
   const auth = useAuthStore()
   const api = useApi()
+  const cart = useCartStore()
 
   async function loadUser(): Promise<void> {
     if (!auth.hasSession) return
@@ -27,6 +28,11 @@ export function useAuth(): UseAuth {
     })
     auth.setTokens(response)
     await loadUser()
+    try {
+      await cart.mergeWithAccount(response.id)
+    } catch {
+      // Panier du compte indisponible : on garde le panier invité tel quel.
+    }
   }
 
   async function logout(): Promise<void> {

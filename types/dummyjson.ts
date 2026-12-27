@@ -121,3 +121,12 @@ export type ComparedProduct = Pick<
   Product,
   'id' | (typeof COMPARED_PRODUCT_FIELDS)[number]
 >
+
+// Panier d'un utilisateur (GET /carts/user/{id}) : on ne garde que ce qui
+// sert à la fusion. Ni catégorie ni stock : il faut recharger les produits.
+export interface UserCartsResponse {
+  carts: {
+    id: number
+    products: { id: number; quantity: number }[]
+  }[]
+}
