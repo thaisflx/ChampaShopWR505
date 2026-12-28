@@ -159,6 +159,18 @@ Exemple avec le jeu de test (`tests/fixtures/reviews.json`, 60 avis) : 36,67 / 2
 
 Le numéro de commande peut se répéter d'une commande à l'autre : POST /carts/add est simulé par DummyJSON et ne stocke rien.
 
+### Avis : aucune adresse e-mail dans le HTML
+
+DummyJSON renvoie l'adresse e-mail des auteurs d'avis. La masquer dans le template ne suffit pas : avec le SSR, les données chargées par `useAsyncData` sont aussi recopiées dans le HTML (le payload qui sert à l'hydratation). La fiche produit passe donc par `toPublicProduct` **dans la fonction de chargement**, qui tourne côté serveur au premier affichage : l'adresse n'entre jamais dans le payload. `toPublicReview` recopie une liste blanche de champs plutôt que de supprimer `reviewerEmail`, pour qu'un futur champ sensible ne fuite pas par accident. Un test Playwright vérifie que le HTML de `/produits/1` ne contient aucune adresse.
+
+Limite : lors d'une navigation côté client (depuis le catalogue), c'est le navigateur qui interroge DummyJSON et reçoit sa réponse brute. Seul un proxy côté serveur (`server/api/`) l'éviterait ; nous ne l'avons pas fait, car il active les routes typées de Nitro et casse le typage générique de `$fetch<T>` dans `useApi`.
+
+### Avis : tri et filtre dans l'URL, sans appel réseau
+
+Le tri et le filtre sont lus dans l'URL (`?avis_tri=note_desc&avis_notes=4,5`) et modifiés avec `router.replace` : un lien partagé garde la sélection, et chaque clic ne crée pas d'entrée d'historique. Les avis sont déjà chargés avec le produit, donc trier et filtrer se fait en mémoire. La clé de la page produit est `route.path` (et non `route.fullPath`, qui contient la query) : changer `?avis_tri=` ne recrée pas la page, ce qui évite un nouvel appel à l'API et le retour en haut de page.
+
+La page `/demo/avis` (hors navigation) affiche la même section avec le jeu de test de 60 avis, chargé uniquement côté serveur.
+
 ## Utilisation de l'IA
 
 L'usage de l'IA est autorisé et documenté par chaque membre dans `docs/ai-usage/<prenom>.md`.
