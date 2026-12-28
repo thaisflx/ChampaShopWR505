@@ -4,6 +4,8 @@ const cartStore = useCartStore()
 
 <template>
   <div class="layout">
+    <a href="#contenu" class="skip-link">Aller au contenu</a>
+
     <header class="layout__header">
       <NuxtLink to="/" class="layout__brand">ChampaShop</NuxtLink>
       <nav aria-label="Navigation principale">
@@ -33,7 +35,7 @@ const cartStore = useCartStore()
       </button>
     </div>
 
-    <main class="layout__main">
+    <main id="contenu" class="layout__main" tabindex="-1">
       <slot />
     </main>
 
@@ -77,6 +79,25 @@ const cartStore = useCartStore()
   font-weight: 700;
 }
 
+/* Lien d'évitement : hors écran tant qu'il n'a pas le focus, puis bien
+   visible en haut à gauche dès qu'on l'atteint au clavier. */
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1000;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Le <main> ne reçoit le focus que par le lien d'évitement : pas de contour. */
+.layout__main:focus {
+  outline: none;
+}
+
 .layout__notice {
   display: flex;
   align-items: center;
@@ -96,9 +117,8 @@ const cartStore = useCartStore()
 .layout__notice:has(p:not(:empty)) {
   margin-top: 1rem;
   padding: 0.75rem 1rem;
-  background: #e8f5e9;
-  border: 1px solid #2e7d32;
-  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--ink);
 }
 
 .layout__main {

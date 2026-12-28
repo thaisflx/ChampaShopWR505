@@ -26,6 +26,12 @@ const showPaymentError = ref(false)
 const submitting = ref(false)
 const submitError = ref('')
 
+const paymentLabel = computed(
+  () =>
+    PAYMENT_OPTIONS.find((option) => option.value === checkoutStore.payment)
+      ?.label ?? 'Non choisi',
+)
+
 const shippingLabel = computed(() =>
   cartStore.summary.shippingCents === 0
     ? 'Offerte'
@@ -109,6 +115,9 @@ async function onSubmit(): Promise<void> {
       <dt>Livraison standard</dt>
       <dd>{{ shippingLabel }}</dd>
 
+      <dt>Paiement</dt>
+      <dd>{{ paymentLabel }}</dd>
+
       <dt class="payment-step__total">Total</dt>
       <dd class="payment-step__total">
         {{ formatPrice(cartStore.summary.totalCents / 100) }}
@@ -127,47 +136,3 @@ async function onSubmit(): Promise<void> {
     </button>
   </form>
 </template>
-
-<style scoped>
-.payment-step {
-  display: grid;
-  gap: 1.25rem;
-  max-width: 32rem;
-}
-
-.payment-step__methods {
-  display: grid;
-  gap: 0.5rem;
-  padding: 1rem;
-  border: 1px solid #d0d0d0;
-  border-radius: 0.5rem;
-}
-
-.payment-step__option {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.payment-step__error,
-.payment-step__status {
-  margin: 0;
-  color: #b3261e;
-}
-
-.payment-step__summary {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.25rem 1rem;
-  margin: 0;
-}
-
-.payment-step__total {
-  font-weight: 700;
-  font-size: 1.25rem;
-}
-
-.payment-step__submit {
-  justify-self: start;
-}
-</style>

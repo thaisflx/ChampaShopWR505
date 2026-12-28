@@ -155,6 +155,10 @@ L'histogramme des avis affiche un pourcentage entier par note. En arrondissant c
 
 Exemple avec le jeu de test (`tests/fixtures/reviews.json`, 60 avis) : 36,67 / 28,33 / 15 / 11,67 / 8,33 donnent 36 / 28 / 15 / 11 / 8 = 98 %. Les deux points manquants vont aux restes de 0,67 (5★ et 2★), soit 37 / 28 / 15 / 12 / 8 = 100 %. Sans aucun avis, tous les pourcentages valent 0.
 
+## Limites connues
+
+Le numéro de commande peut se répéter d'une commande à l'autre : POST /carts/add est simulé par DummyJSON et ne stocke rien.
+
 ## Utilisation de l'IA
 
 L'usage de l'IA est autorisé et documenté par chaque membre dans `docs/ai-usage/<prenom>.md`.
