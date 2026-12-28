@@ -653,42 +653,49 @@ html body {
 
 /* ---------- Panier ---------- */
 
-#__nuxt .cart__list {
+#__nuxt .cart__list,
+#__nuxt .checkout__list {
   padding: 0;
   border-top: 1px solid var(--ink);
   list-style: none;
 }
 
-#__nuxt .cart__item {
+#__nuxt .cart__item,
+#__nuxt .checkout__item {
   flex-wrap: wrap;
   gap: 1.25rem;
   padding: 1rem 0;
   border-bottom: 1px solid var(--line);
 }
 
-#__nuxt .cart__item img {
+#__nuxt .cart__item img,
+#__nuxt .checkout__item img {
   border: 1px solid var(--line);
   background: var(--surface);
   object-fit: contain;
 }
 
-#__nuxt .cart__item-title {
+#__nuxt .cart__item-title,
+#__nuxt .checkout__item-title {
   margin: 0;
   text-transform: lowercase;
 }
 
-#__nuxt .cart__item-price {
+#__nuxt .cart__item-price,
+#__nuxt .checkout__item-price {
   margin: 0.25rem 0 0;
   font-weight: 600;
 }
 
-#__nuxt .cart__item-qty {
+#__nuxt .cart__item-qty,
+#__nuxt .checkout__item-qty {
   display: flex;
   flex-direction: column;
 }
 
 /* « Retirer » : lien souligné plutôt qu'un gros bouton noir. */
-#__nuxt .cart__item button {
+#__nuxt .cart__item button,
+#__nuxt .checkout__item button {
   padding: 0;
   border: none;
   background: none;
@@ -697,12 +704,14 @@ html body {
   text-decoration: underline;
 }
 
-#__nuxt .cart__item button:hover:not(:disabled) {
+#__nuxt .cart__item button:hover:not(:disabled),
+#__nuxt .checkout__item button:hover:not(:disabled) {
   background: none;
   color: var(--muted);
 }
 
-#__nuxt .cart__empty {
+#__nuxt .cart__empty,
+#__nuxt .checkout__empty {
   padding: 4rem 1rem;
   border: 1px solid var(--line);
   text-align: center;
@@ -727,7 +736,9 @@ html body {
   list-style: none;
 }
 
-#__nuxt .cart__summary {
+#__nuxt .cart__summary,
+#__nuxt .checkout__summary,
+#__nuxt .payment-step__summary {
   max-width: 24rem;
   margin: 2.5rem 0 0 auto;
   padding: 1.5rem;
@@ -735,17 +746,50 @@ html body {
   background: var(--surface);
 }
 
-#__nuxt .cart__summary dd {
+#__nuxt .cart__summary dd,
+#__nuxt .checkout__summary dd,
+#__nuxt .payment-step__summary dd {
   margin: 0;
   text-align: right;
 }
 
 #__nuxt .cart__total-label,
-#__nuxt .cart__total-value {
+#__nuxt .cart__total-value,
+#__nuxt .checkout__total-label,
+#__nuxt .checkout__total-value,
+#__nuxt .payment-step__total {
   margin-top: 0.75rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--ink);
   font-weight: 600;
+}
+
+/* « Passer la commande » : même allure que les boutons noirs du thème. */
+#__nuxt .cart__checkout {
+  display: inline-block;
+  margin-top: 2rem;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+#__nuxt .cart__checkout:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+#__nuxt .cart__checkout:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 /* ---------- Connexion / Compte ---------- */
@@ -792,9 +836,338 @@ html body {
   text-transform: uppercase;
 }
 
+/* ---------- Lien d'évitement ---------- */
+
+/* Le positionnement (hors écran tant qu'il n'a pas le focus) reste dans
+   layouts/default.vue ; ici, seulement l'habillage. */
+#__nuxt .skip-link {
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* Liseré clair puis filet noir : visible sur le fond crème comme sur le noir. */
+#__nuxt .skip-link:focus {
+  outline: 3px solid var(--surface);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px var(--ink);
+}
+
+/* ---------- Tunnel de commande ---------- */
+
+/* Indicateur d'étapes : l'étape courante a un trait épais et du gras,
+   les étapes faites un « ✓ » ; jamais la couleur seule. */
+#__nuxt .checkout-steps__list {
+  display: flex;
+  margin: 0 0 2.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+#__nuxt .checkout-steps__item {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.75rem 0.5rem 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#__nuxt .checkout-steps__number {
+  font-weight: 600;
+}
+
+#__nuxt .checkout-steps__item--done {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+}
+
+/* Dans le numéro (aria-hidden) : l'état est déjà dit en texte masqué. */
+#__nuxt .checkout-steps__item--done .checkout-steps__number::after {
+  content: ' ✓';
+}
+
+#__nuxt .checkout-steps__item--current {
+  border-bottom-color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Titre d'étape : reçoit le focus par script à chaque changement d'étape. */
+#__nuxt .checkout__title:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* Formulaire des coordonnées */
+#__nuxt .shipping-form {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 36rem;
+}
+
+#__nuxt .shipping-form__field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+#__nuxt .shipping-form__required {
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#__nuxt .shipping-form__field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+  font-size: 1rem;
+}
+
+#__nuxt .shipping-form__field input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Bordure plus épaisse : l'erreur ne repose pas sur la couleur seule. */
+#__nuxt .shipping-form__field input[aria-invalid='true'] {
+  padding: calc(0.75rem - 1px);
+  border: 2px solid var(--error);
+}
+
+/* Messages d'erreur : rouge, mais aussi un filet à gauche. */
+#__nuxt .shipping-form__error,
+#__nuxt .payment-step__error,
+#__nuxt .payment-step__status {
+  margin: 0;
+  padding-left: 0.625rem;
+  border-left: 3px solid var(--error);
+  color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* La région live reste dans le DOM : sans message, pas de filet. */
+#__nuxt .payment-step__status:empty {
+  padding: 0;
+  border: none;
+}
+
+#__nuxt .shipping-form__summary {
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--error);
+  background: var(--surface);
+}
+
+#__nuxt .shipping-form__summary:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#__nuxt .shipping-form__summary-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#__nuxt .shipping-form__summary ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+#__nuxt .shipping-form__summary li + li {
+  margin-top: 0.25rem;
+}
+
+#__nuxt .shipping-form__summary a {
+  text-decoration: underline;
+}
+
+#__nuxt .shipping-form__summary a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#__nuxt .shipping-form__submit,
+#__nuxt .payment-step__submit,
+#__nuxt .checkout__next {
+  min-height: 2.75rem;
+}
+
+#__nuxt .shipping-form__submit {
+  justify-self: start;
+}
+
+/* Étape paiement */
+#__nuxt .payment-step {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 36rem;
+}
+
+#__nuxt .payment-step__methods {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+#__nuxt .payment-step__methods legend {
+  margin-bottom: 0.75rem;
+  padding: 0;
+}
+
+/* Grande zone cliquable : tout le cadre sélectionne le mode. */
+#__nuxt .payment-step__option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+#__nuxt .payment-step__option input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  accent-color: var(--ink);
+}
+
+/* Sélectionné : cadre de 2px (filet + ombre intérieure, sans décalage). */
+#__nuxt .payment-step__option:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+/* Focus clavier : le cadre entier est entouré, et pas seulement la radio. */
+#__nuxt .payment-step__option:has(input:focus-visible) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#__nuxt .payment-step__option input:focus-visible {
+  outline: none;
+}
+
+#__nuxt .payment-step__summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  max-width: none;
+  margin: 0;
+}
+
+#__nuxt .payment-step__submit {
+  justify-self: start;
+}
+
+#__nuxt .payment-step__submit[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* Confirmation */
+#__nuxt .checkout__confirmation {
+  max-width: 36rem;
+  padding: 1.5rem;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+}
+
+#__nuxt .checkout__confirmation p {
+  margin: 0 0 1rem;
+}
+
+#__nuxt .checkout__confirmation-message {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+#__nuxt .checkout__confirmation strong {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+/* Navigation : « Retour » en lien discret, « Continuer » en bouton noir. */
+#__nuxt .checkout__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+#__nuxt .checkout__back {
+  min-height: 2.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+#__nuxt .checkout__back:hover:not(:disabled) {
+  background: none;
+  color: var(--muted);
+}
+
 /* ---------- Mobile ---------- */
 
 @media (max-width: 640px) {
+  #__nuxt .checkout-steps__list {
+    flex-direction: column;
+  }
+
+  #__nuxt .checkout-steps__item {
+    padding-right: 0;
+  }
+
+  #__nuxt .shipping-form__submit,
+  #__nuxt .payment-step__submit,
+  #__nuxt .checkout__next,
+  #__nuxt .cart__checkout {
+    width: 100%;
+    text-align: center;
+  }
+
+  #__nuxt .checkout__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  #__nuxt .checkout__summary,
+  #__nuxt .checkout__confirmation {
+    max-width: none;
+  }
+
   #__nuxt .layout__header {
     flex-direction: column;
     gap: 0.5rem;

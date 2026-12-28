@@ -26,3 +26,19 @@ export function formatRating(rating: number): string {
     maximumFractionDigits: 1,
   })
 }
+
+// timeZone UTC : le serveur (Vercel, en UTC) et le navigateur (Paris)
+// doivent afficher la même date, sinon un avis posté à 23 h 30 UTC
+// changerait de jour à l'hydratation (hydration mismatch).
+const reviewDateFormatter = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** "2025-03-12T08:56:21.618Z" → "12 mars 2025". Date invalide → chaîne vide. */
+export function formatReviewDate(isoDate: string): string {
+  const date = new Date(isoDate)
+  return Number.isNaN(date.getTime()) ? '' : reviewDateFormatter.format(date)
+}

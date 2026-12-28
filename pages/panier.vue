@@ -10,6 +10,16 @@ useSeoMeta({
 function applyPromoCode(): void {
   cartStore.applyPromoCode(promoCodeInput.value.trim() || undefined)
 }
+
+// Après la mise à jour (ou le refus d'une saisie invalide), le champ affiche
+// la quantité du store : sans cela, une valeur refusée comme 1.5 resterait
+// affichée, car :value ne change pas quand le store ne change pas.
+function onQuantityChange(productId: number, event: Event): void {
+  const input = event.target as HTMLInputElement
+  cartStore.updateQuantity(productId, Number(input.value))
+  const item = cartStore.items.find((entry) => entry.productId === productId)
+  if (item) input.value = String(item.quantity)
+}
 </script>
 
 <template>
@@ -31,7 +41,7 @@ function applyPromoCode(): void {
           <img
             v-if="item.thumbnail"
             :src="item.thumbnail"
-            :alt="item.title"
+            alt=""
             width="64"
             height="64"
           />
@@ -43,25 +53,26 @@ function applyPromoCode(): void {
           </div>
 
           <label class="cart__item-qty">
-            Quantité
+            <span>
+              Quantité<span class="visually-hidden"> de {{ item.title }}</span>
+            </span>
             <input
               type="number"
               min="1"
               :max="item.stock"
               :value="item.quantity"
-              @change="
-                cartStore.updateQuantity(
-                  item.productId,
-                  Number(($event.target as HTMLInputElement).value),
-                )
-              "
+              @change="onQuantityChange(item.productId, $event)"
             />
           </label>
           <p v-if="item.quantity >= item.stock" class="cart__item-stock-limit">
             Quantité maximale en stock ({{ item.stock }})
           </p>
 
-          <button type="button" @click="cartStore.removeItem(item.productId)">
+          <button
+            type="button"
+            :aria-label="`Retirer ${item.title} du panier`"
+            @click="cartStore.removeItem(item.productId)"
+          >
             Retirer
           </button>
         </li>
@@ -114,6 +125,10 @@ function applyPromoCode(): void {
           {{ formatPrice(cartStore.summary.totalCents / 100) }}
         </dd>
       </dl>
+
+      <NuxtLink to="/commande" class="cart__checkout">
+        Passer la commande
+      </NuxtLink>
     </template>
   </section>
 </template>
