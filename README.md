@@ -112,11 +112,13 @@ Le workflow `.github/workflows/ci.yml` s'exécute sur chaque PR et chaque push v
 
 ## Équipe et répartition
 
-| Membre    | Semaine 1                                                               |
-| --------- | ----------------------------------------------------------------------- |
-| Houroiti  | F1 Catalogue (pagination, états, recherche, filtres, tri, prix)         |
-| Thaïs     | F3 Panier, F4 Moteur de promotions, mise en place du projet et de la CI |
-| Sherazade | F2 Fiche produit, F5 Authentification DummyJSON                         |
+| Membre    | Semaine 1                                                               | Semaine 2                                                                                          | Semaine 3 (trinôme)                                                                                                                                                    |
+| --------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Houroiti  | F1 Catalogue (pagination, états, recherche, filtres, tri, prix)         | F6 Page `/comparer` (URL source de vérité, tableau accessible, meilleures valeurs, copier le lien) | Étudiant A : F8 Avis (tri, filtre, répartition à 100 %, histogramme SVG, section sur la fiche produit, aucun e-mail dans le HTML), tests Vitest et Playwright des avis |
+| Thaïs     | F3 Panier, F4 Moteur de promotions, mise en place du projet et de la CI | F6 Sélection du comparateur (bouton, barre, cookie `compare`), release v0.2.0                      | Étudiante B : F9 Tunnel de commande (validation Zod, 5 étapes, accessibilité des formulaires, `docs/accessibilite.md`), hotfix v0.2.1, release v1.0.0                  |
+| Sherazade | F2 Fiche produit, F5 Authentification DummyJSON                         | F7 Vus récemment, thème global du site                                                             | Étudiante C : fusion du panier à la connexion, tests Playwright et job CI, rapports Lighthouse, couverture Vitest sur `utils/`                                         |
+
+Chaque PR a été relue et approuvée par au moins un autre membre avant son merge. Le détail de l'usage de l'IA par membre est dans `docs/ai-usage/`.
 
 ## Choix techniques
 
