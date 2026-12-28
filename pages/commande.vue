@@ -62,6 +62,16 @@ function goToConfirmation(): Promise<void> {
 onBeforeRouteLeave(() => {
   if (checkoutStore.orderNumber !== null) checkoutStore.reset()
 })
+
+// Après la mise à jour (ou le refus d'une saisie invalide), le champ affiche
+// la quantité du store : sans cela, une valeur refusée comme 1.5 resterait
+// affichée, car :value ne change pas quand le store ne change pas.
+function onQuantityChange(productId: number, event: Event): void {
+  const input = event.target as HTMLInputElement
+  cartStore.updateQuantity(productId, Number(input.value))
+  const item = cartStore.items.find((entry) => entry.productId === productId)
+  if (item) input.value = String(item.quantity)
+}
 </script>
 
 <template>
@@ -110,12 +120,7 @@ onBeforeRouteLeave(() => {
                 min="1"
                 :max="item.stock"
                 :value="item.quantity"
-                @change="
-                  cartStore.updateQuantity(
-                    item.productId,
-                    Number(($event.target as HTMLInputElement).value),
-                  )
-                "
+                @change="onQuantityChange(item.productId, $event)"
               />
             </div>
 

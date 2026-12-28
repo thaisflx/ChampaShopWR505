@@ -3,6 +3,7 @@ import {
   addItemToCart,
   removeItemFromCart,
   updateItemQuantity,
+  isValidQuantity,
   getItemCount,
   toCartLines,
   toMinimalCartItems,
@@ -95,6 +96,20 @@ describe('updateItemQuantity', () => {
     const initial: CartItem[] = [{ ...productA, quantity: 1 }]
     const result = updateItemQuantity(initial, 1, -3)
     expect(result).toEqual([])
+  })
+})
+
+describe('isValidQuantity (issue #89)', () => {
+  it.each([1.5, Number.NaN, 0, -1])('refuse %j', (quantity) => {
+    expect(isValidQuantity(quantity)).toBe(false)
+  })
+
+  it('refuse un champ vidé (Number("") = 0)', () => {
+    expect(isValidQuantity(Number(''))).toBe(false)
+  })
+
+  it.each([2.0, 1, 10])('accepte %j', (quantity) => {
+    expect(isValidQuantity(quantity)).toBe(true)
   })
 })
 

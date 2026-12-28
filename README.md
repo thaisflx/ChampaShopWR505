@@ -143,6 +143,10 @@ Le workflow `.github/workflows/ci.yml` s'exécute sur chaque PR et chaque push v
 
 **Limite.** Cette stratégie suppose un catalogue de taille modeste. Avec des dizaines de milliers de produits, il faudrait un filtre prix côté serveur : une route serveur Nuxt (`server/api/`) qui mettrait en cache le catalogue, ou une API qui supporte le filtre.
 
+## Limites connues
+
+Le numéro de commande peut se répéter d'une commande à l'autre : POST /carts/add est simulé par DummyJSON et ne stocke rien.
+
 ## Utilisation de l'IA
 
 L'usage de l'IA est autorisé et documenté par chaque membre dans `docs/ai-usage/<prenom>.md`.
