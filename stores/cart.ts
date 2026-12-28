@@ -4,6 +4,7 @@ import {
   addItemToCart,
   removeItemFromCart,
   updateItemQuantity,
+  isValidQuantity,
   getItemCount,
   toCartLines,
   toMinimalCartItems,
@@ -111,7 +112,10 @@ export const useCartStore = defineStore('cart', () => {
     items.value = removeItemFromCart(items.value, productId)
   }
 
+  // Une saisie invalide (1.5, champ vidé, 0, négatif) est ignorée : le produit
+  // reste dans le panier avec sa quantité actuelle. Pour retirer : removeItem.
   function updateQuantity(productId: number, quantity: number): void {
+    if (!isValidQuantity(quantity)) return
     items.value = updateItemQuantity(items.value, productId, quantity)
   }
 

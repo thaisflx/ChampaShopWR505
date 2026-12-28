@@ -1,12 +1,20 @@
 import { describe, it, expect } from 'vitest'
 import {
   CHECKOUT_STEPS,
+  buildCartAddBody,
+  formatOrderNumber,
   SHIPPING_FIELDS,
+  getNextStep,
+  getPreviousStep,
   getStepTitle,
   listShippingErrors,
+  parseStep,
+  prefillShipping,
+  resolveStep,
   validateShipping,
 } from '../../utils/checkout'
 import type { ShippingFormData } from '../../types/checkout'
+import type { CartItem } from '../../utils/cart'
 
 const validInput: ShippingFormData = {
   fullName: 'Marie Curie',
@@ -132,4 +140,161 @@ describe('getStepTitle', () => {
       expect(getStepTitle(step)).toBe('Commande · ChampaShop')
     },
   )
+})
+
+describe('parseStep', () => {
+  it("lit l'étape demandée", () => {
+    expect(parseStep('4', 5)).toBe(4)
+    expect(parseStep('1', 5)).toBe(1)
+  })
+
+  it.each([undefined, null, '', 'abc', '0', '-2', '1.5', 3.5])(
+    'renvoie 1 pour la valeur invalide %j',
+    (raw) => {
+      expect(parseStep(raw, 5)).toBe(1)
+    },
+  )
+
+  it("prend la première valeur d'un paramètre répété", () => {
+    expect(parseStep(['4', '1'], 5)).toBe(4)
+  })
+
+  it("plafonne à l'étape la plus avancée atteinte", () => {
+    expect(parseStep('5', 3)).toBe(3)
+    expect(parseStep('4', 1)).toBe(1)
+  })
+
+  it('ne dépasse jamais la dernière étape et vaut au moins 1', () => {
+    expect(parseStep('9', 99)).toBe(5)
+    expect(parseStep('3', 0)).toBe(1)
+  })
+
+  it("remplace l'étape Connexion (2) par Coordonnées (3)", () => {
+    expect(parseStep('2', 5)).toBe(3)
+  })
+})
+
+describe('getNextStep', () => {
+  it.each([
+    [1, 3],
+    [3, 4],
+    [4, 5],
+    [5, 5],
+  ])('après %i vient %i', (step, expected) => {
+    expect(getNextStep(step)).toBe(expected)
+  })
+})
+
+describe('getPreviousStep', () => {
+  it.each([
+    [5, 4],
+    [4, 3],
+    [3, 1],
+    [1, 1],
+  ])('avant %i vient %i', (step, expected) => {
+    expect(getPreviousStep(step)).toBe(expected)
+  })
+})
+
+describe('prefillShipping', () => {
+  const empty: ShippingFormData = {
+    fullName: '',
+    address: '',
+    postalCode: '',
+    city: '',
+    phone: '',
+  }
+  const user = { firstName: 'Emily', lastName: 'Johnson' }
+
+  it('remplit le nom complet avec le prénom et le nom', () => {
+    expect(prefillShipping(empty, user)).toEqual({
+      ...empty,
+      fullName: 'Emily Johnson',
+    })
+  })
+
+  it("n'écrase pas un nom déjà saisi", () => {
+    const current = { ...empty, fullName: 'Marie Curie' }
+    expect(prefillShipping(current, user).fullName).toBe('Marie Curie')
+  })
+
+  it('considère un nom fait d’espaces comme vide', () => {
+    const current = { ...empty, fullName: '   ' }
+    expect(prefillShipping(current, user).fullName).toBe('Emily Johnson')
+  })
+
+  it('garde les autres champs saisis', () => {
+    expect(prefillShipping(validInput, user)).toEqual(validInput)
+  })
+
+  it('ignore une partie vide du nom', () => {
+    expect(
+      prefillShipping(empty, { firstName: ' Emily ', lastName: '' }).fullName,
+    ).toBe('Emily')
+  })
+
+  it('renvoie une copie inchangée sans utilisateur', () => {
+    const result = prefillShipping(validInput, null)
+    expect(result).toEqual(validInput)
+    expect(result).not.toBe(validInput)
+  })
+})
+
+describe('resolveStep', () => {
+  it("affiche la confirmation dès qu'une commande existe", () => {
+    expect(resolveStep('4', 5, true)).toBe(5)
+    expect(resolveStep(undefined, 1, true)).toBe(5)
+  })
+
+  it('renvoie à l’étape 1 si la confirmation est demandée sans commande', () => {
+    expect(resolveStep('5', 5, false)).toBe(1)
+  })
+
+  it('se comporte comme parseStep pour les autres étapes', () => {
+    expect(resolveStep('4', 5, false)).toBe(4)
+    expect(resolveStep('2', 5, false)).toBe(3)
+    expect(resolveStep('4', 1, false)).toBe(1)
+  })
+})
+
+describe('buildCartAddBody', () => {
+  it('construit le corps de POST /carts/add', () => {
+    expect(
+      buildCartAddBody(7, [
+        { productId: 12, quantity: 2 },
+        { productId: 30, quantity: 1 },
+      ]),
+    ).toEqual({
+      userId: 7,
+      products: [
+        { id: 12, quantity: 2 },
+        { id: 30, quantity: 1 },
+      ],
+    })
+  })
+
+  it("n'envoie que l'id et la quantité", () => {
+    const item: CartItem = {
+      productId: 5,
+      quantity: 3,
+      title: 'Champagne',
+      category: 'groceries',
+      unitPriceCents: 4500,
+      stock: 10,
+    }
+    expect(buildCartAddBody(1, [item]).products).toEqual([
+      { id: 5, quantity: 3 },
+    ])
+  })
+
+  it('accepte un panier vide', () => {
+    expect(buildCartAddBody(1, [])).toEqual({ userId: 1, products: [] })
+  })
+})
+
+describe('formatOrderNumber', () => {
+  it('préfixe l’id par CMD-', () => {
+    expect(formatOrderNumber(51)).toBe('CMD-51')
+    expect(formatOrderNumber(1)).toBe('CMD-1')
+  })
 })

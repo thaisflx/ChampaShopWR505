@@ -47,6 +47,14 @@ export function removeItemFromCart(
   return items.filter((item) => item.productId !== productId)
 }
 
+/**
+ * Quantité saisie acceptable : un entier supérieur ou égal à 1.
+ * Refuse 1.5, NaN, 0 et les négatifs (un champ vidé donne Number('') = 0).
+ */
+export function isValidQuantity(quantity: number): boolean {
+  return Number.isInteger(quantity) && quantity >= 1
+}
+
 export function updateItemQuantity(
   items: CartItem[],
   productId: number,

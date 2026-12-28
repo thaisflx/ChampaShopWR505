@@ -7,7 +7,7 @@ const { logout } = useAuth()
 </script>
 
 <template>
-  <main class="account">
+  <section class="account">
     <h1>Mon compte</h1>
 
     <section v-if="auth.user" class="account__card">
@@ -21,7 +21,7 @@ const { logout } = useAuth()
     </section>
 
     <button type="button" @click="logout">Se déconnecter</button>
-  </main>
+  </section>
 </template>
 
 <style scoped>

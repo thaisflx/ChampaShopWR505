@@ -1,0 +1,422 @@
+[
+  {
+    "rating": 4,
+    "comment": "Satisfait, mais l'emballage était abîmé.",
+    "date": "2025-03-12T23:30:00.000Z",
+    "reviewerName": "Camille Martin",
+    "reviewerEmail": "camille.martin@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Très bien, quelques petits défauts.",
+    "date": "2025-06-01T10:00:00.000Z",
+    "reviewerName": "Lucas Durand",
+    "reviewerEmail": "lucas.durand@x.dummyjson.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Ne correspond pas aux photos.",
+    "date": "2025-06-01T10:00:00.000Z",
+    "reviewerName": "Léa Garcia",
+    "reviewerEmail": "lea.garcia@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Parfait, je recommande !",
+    "date": "2024-03-26T16:55:00.000Z",
+    "reviewerName": "Hugo Bernard",
+    "reviewerEmail": "hugo.bernard@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Très satisfaite, livraison rapide.",
+    "date": "2025-01-28T17:29:00.000Z",
+    "reviewerName": "Chloé Leroy",
+    "reviewerEmail": "chloe.leroy@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent produit, conforme à la description.",
+    "date": "2024-06-19T20:22:00.000Z",
+    "reviewerName": "Nathan David",
+    "reviewerEmail": "nathan.david@x.dummyjson.com"
+  },
+  {
+    "rating": 1,
+    "comment": "Très mauvaise expérience, produit cassé.",
+    "date": "2025-11-21T17:44:00.000Z",
+    "reviewerName": "Manon Dubois",
+    "reviewerEmail": "manon.dubois@x.dummyjson.com"
+  },
+  {
+    "rating": 1,
+    "comment": "Très mauvaise expérience, produit cassé.",
+    "date": "2025-09-20T05:10:00.000Z",
+    "reviewerName": "Théo Moreau",
+    "reviewerEmail": "theo.moreau@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Satisfait, mais l'emballage était abîmé.",
+    "date": "2024-06-20T23:24:00.000Z",
+    "reviewerName": "Inès Bertrand",
+    "reviewerEmail": "ines.bertrand@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent produit, conforme à la description.",
+    "date": "2025-10-22T07:35:00.000Z",
+    "reviewerName": "Louis Thomas",
+    "reviewerEmail": "louis.thomas@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Parfait, je recommande !",
+    "date": "2024-12-02T10:14:00.000Z",
+    "reviewerName": "Sarah Simon",
+    "reviewerEmail": "sarah.simon@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Très bien, quelques petits défauts.",
+    "date": "2024-11-23T21:17:00.000Z",
+    "reviewerName": "Jules Roux",
+    "reviewerEmail": "jules.roux@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Satisfait, mais l'emballage était abîmé.",
+    "date": "2024-08-09T03:56:00.000Z",
+    "reviewerName": "Emma Robert",
+    "reviewerEmail": "emma.robert@x.dummyjson.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Moyen : fait le travail.",
+    "date": "2024-08-10T05:31:00.000Z",
+    "reviewerName": "Adam Laurent",
+    "reviewerEmail": "adam.laurent@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Satisfait, mais l'emballage était abîmé.",
+    "date": "2025-10-24T23:09:00.000Z",
+    "reviewerName": "Jade Vincent",
+    "reviewerEmail": "jade.vincent@x.dummyjson.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Ne correspond pas aux photos.",
+    "date": "2024-05-26T16:47:00.000Z",
+    "reviewerName": "Noah Richard",
+    "reviewerEmail": "noah.richard@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Je rachèterai sans hésiter.",
+    "date": "2025-08-25T22:57:00.000Z",
+    "reviewerName": "Lina Lefebvre",
+    "reviewerEmail": "lina.lefebvre@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent produit, conforme à la description.",
+    "date": "2025-02-16T20:14:00.000Z",
+    "reviewerName": "Gabriel Fournier",
+    "reviewerEmail": "gabriel.fournier@x.dummyjson.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Déçu, la qualité n'est pas au rendez-vous.",
+    "date": "2025-06-10T00:05:00.000Z",
+    "reviewerName": "Zoé Petit",
+    "reviewerEmail": "zoe.petit@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent produit, conforme à la description.",
+    "date": "2024-04-26T13:40:00.000Z",
+    "reviewerName": "Raphaël Michel",
+    "reviewerEmail": "raphael.michel@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Très bien, quelques petits défauts.",
+    "date": "2025-12-01T22:38:00.000Z",
+    "reviewerName": "Alice Martin",
+    "reviewerEmail": "alice.martin@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Super qualité pour le prix.",
+    "date": "2025-02-02T21:38:00.000Z",
+    "reviewerName": "Arthur Durand",
+    "reviewerEmail": "arthur.durand@x.dummyjson.com"
+  },
+  {
+    "rating": 1,
+    "comment": "Très mauvaise expérience, produit cassé.",
+    "date": "2025-06-29T17:35:00.000Z",
+    "reviewerName": "Louise Garcia",
+    "reviewerEmail": "louise.garcia@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Satisfait, mais l'emballage était abîmé.",
+    "date": "2025-12-02T08:07:00.000Z",
+    "reviewerName": "Sacha Bernard",
+    "reviewerEmail": "sacha.bernard@x.dummyjson.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Moyen : fait le travail.",
+    "date": "2025-10-22T19:07:00.000Z",
+    "reviewerName": "Mila Leroy",
+    "reviewerEmail": "mila.leroy@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Très bien, quelques petits défauts.",
+    "date": "2025-03-25T14:29:00.000Z",
+    "reviewerName": "Yanis David",
+    "reviewerEmail": "yanis.david@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent produit, conforme à la description.",
+    "date": "2024-10-01T01:48:00.000Z",
+    "reviewerName": "Rose Dubois",
+    "reviewerEmail": "rose.dubois@x.dummyjson.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Qualité correcte pour le prix.",
+    "date": "2025-06-07T12:55:00.000Z",
+    "reviewerName": "Nolan Moreau",
+    "reviewerEmail": "nolan.moreau@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Bon produit dans l'ensemble.",
+    "date": "2024-11-06T05:32:00.000Z",
+    "reviewerName": "Anna Bertrand",
+    "reviewerEmail": "anna.bertrand@x.dummyjson.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Déçu, la qualité n'est pas au rendez-vous.",
+    "date": "2024-06-09T20:48:00.000Z",
+    "reviewerName": "Mathis Thomas",
+    "reviewerEmail": "mathis.thomas@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Parfait, je recommande !",
+    "date": "2025-07-11T01:58:00.000Z",
+    "reviewerName": "Camille Simon",
+    "reviewerEmail": "camille.simon@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Très bien, quelques petits défauts.",
+    "date": "2025-09-09T19:31:00.000Z",
+    "reviewerName": "Lucas Roux",
+    "reviewerEmail": "lucas.roux@x.dummyjson.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Moyen : fait le travail.",
+    "date": "2024-04-28T20:56:00.000Z",
+    "reviewerName": "Léa Robert",
+    "reviewerEmail": "lea.robert@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Très bien, quelques petits défauts.",
+    "date": "2024-09-06T10:15:00.000Z",
+    "reviewerName": "Hugo Laurent",
+    "reviewerEmail": "hugo.laurent@x.dummyjson.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Déçu, la qualité n'est pas au rendez-vous.",
+    "date": "2024-04-02T08:31:00.000Z",
+    "reviewerName": "Chloé Vincent",
+    "reviewerEmail": "chloe.vincent@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Super qualité pour le prix.",
+    "date": "2025-07-03T13:08:00.000Z",
+    "reviewerName": "Nathan Richard",
+    "reviewerEmail": "nathan.richard@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Conforme, livraison un peu lente.",
+    "date": "2025-07-20T14:16:00.000Z",
+    "reviewerName": "Manon Lefebvre",
+    "reviewerEmail": "manon.lefebvre@x.dummyjson.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Qualité correcte pour le prix.",
+    "date": "2024-08-09T02:48:00.000Z",
+    "reviewerName": "Théo Fournier",
+    "reviewerEmail": "theo.fournier@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Conforme, livraison un peu lente.",
+    "date": "2024-07-29T07:19:00.000Z",
+    "reviewerName": "Inès Petit",
+    "reviewerEmail": "ines.petit@x.dummyjson.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Ne correspond pas aux photos.",
+    "date": "2025-11-23T05:23:00.000Z",
+    "reviewerName": "Louis Michel",
+    "reviewerEmail": "louis.michel@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent produit, conforme à la description.",
+    "date": "2025-06-17T23:07:00.000Z",
+    "reviewerName": "Sarah Martin",
+    "reviewerEmail": "sarah.martin@x.dummyjson.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Correct, sans plus.",
+    "date": "2024-08-22T11:21:00.000Z",
+    "reviewerName": "Jules Durand",
+    "reviewerEmail": "jules.durand@x.dummyjson.com"
+  },
+  {
+    "rating": 1,
+    "comment": "Très mauvaise expérience, produit cassé.",
+    "date": "2025-08-30T02:14:00.000Z",
+    "reviewerName": "Emma Garcia",
+    "reviewerEmail": "emma.garcia@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Parfait, je recommande !",
+    "date": "2024-01-12T11:45:00.000Z",
+    "reviewerName": "Adam Bernard",
+    "reviewerEmail": "adam.bernard@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Très bien, quelques petits défauts.",
+    "date": "2024-08-26T11:57:00.000Z",
+    "reviewerName": "Jade Leroy",
+    "reviewerEmail": "jade.leroy@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Bon produit dans l'ensemble.",
+    "date": "2024-12-08T11:32:00.000Z",
+    "reviewerName": "Noah David",
+    "reviewerEmail": "noah.david@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent produit, conforme à la description.",
+    "date": "2024-10-17T06:31:00.000Z",
+    "reviewerName": "Lina Dubois",
+    "reviewerEmail": "lina.dubois@x.dummyjson.com"
+  },
+  {
+    "rating": 4,
+    "comment": "Conforme, livraison un peu lente.",
+    "date": "2025-07-10T13:46:00.000Z",
+    "reviewerName": "Gabriel Moreau",
+    "reviewerEmail": "gabriel.moreau@x.dummyjson.com"
+  },
+  {
+    "rating": 2,
+    "comment": "Ne correspond pas aux photos.",
+    "date": "2024-09-10T00:51:00.000Z",
+    "reviewerName": "Zoé Bertrand",
+    "reviewerEmail": "zoe.bertrand@x.dummyjson.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Qualité correcte pour le prix.",
+    "date": "2024-07-17T12:06:00.000Z",
+    "reviewerName": "Raphaël Thomas",
+    "reviewerEmail": "raphael.thomas@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Super qualité pour le prix.",
+    "date": "2025-03-21T20:27:00.000Z",
+    "reviewerName": "Alice Simon",
+    "reviewerEmail": "alice.simon@x.dummyjson.com"
+  },
+  {
+    "rating": 1,
+    "comment": "Très mauvaise expérience, produit cassé.",
+    "date": "2025-04-28T08:03:00.000Z",
+    "reviewerName": "Arthur Roux",
+    "reviewerEmail": "arthur.roux@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Très satisfaite, livraison rapide.",
+    "date": "2024-03-07T21:46:00.000Z",
+    "reviewerName": "Louise Robert",
+    "reviewerEmail": "louise.robert@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent produit, conforme à la description.",
+    "date": "2024-04-25T16:12:00.000Z",
+    "reviewerName": "Sacha Laurent",
+    "reviewerEmail": "sacha.laurent@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Super qualité pour le prix.",
+    "date": "2025-07-07T23:08:00.000Z",
+    "reviewerName": "Mila Vincent",
+    "reviewerEmail": "mila.vincent@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent produit, conforme à la description.",
+    "date": "2024-07-10T17:29:00.000Z",
+    "reviewerName": "Yanis Richard",
+    "reviewerEmail": "yanis.richard@x.dummyjson.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Qualité correcte pour le prix.",
+    "date": "2024-03-22T23:51:00.000Z",
+    "reviewerName": "Rose Lefebvre",
+    "reviewerEmail": "rose.lefebvre@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Je rachèterai sans hésiter.",
+    "date": "2024-04-14T10:41:00.000Z",
+    "reviewerName": "Nolan Fournier",
+    "reviewerEmail": "nolan.fournier@x.dummyjson.com"
+  },
+  {
+    "rating": 5,
+    "comment": "Excellent produit, conforme à la description.",
+    "date": "2024-01-20T11:59:00.000Z",
+    "reviewerName": "Anna Petit",
+    "reviewerEmail": "anna.petit@x.dummyjson.com"
+  },
+  {
+    "rating": 3,
+    "comment": "Moyen : fait le travail.",
+    "date": "2024-06-23T22:31:00.000Z",
+    "reviewerName": "Mathis Michel",
+    "reviewerEmail": "mathis.michel@x.dummyjson.com"
+  }
+]
