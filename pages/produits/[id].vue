@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import type { Product } from '~/types/dummyjson'
+import type { PublicProduct } from '~/types/reviews'
 
 // Nouvelle instance de la page à chaque produit (/produits/1 → /produits/2).
-definePageMeta({ key: (route) => route.fullPath })
+// `path` et pas `fullPath` : fullPath contient la query, donc changer le tri
+// ou le filtre des avis (?avis_tri=…) recréait la page, relançait l'appel
+// à l'API et remontait en haut. Le sujet interdit les deux.
+definePageMeta({ key: (route) => route.path })
 
 const route = useRoute()
 const productId = parseProductId(route.params.id)
@@ -16,14 +20,20 @@ if (productId === null) {
   })
 }
 
-const { data: product, error } = await useFetch<Product>(
-  `/products/${productId}`,
-  { baseURL: API_BASE },
+// Les e-mails des auteurs d'avis sont retirés DANS la fonction de chargement :
+// au premier affichage elle tourne sur le serveur, donc l'adresse n'entre
+// jamais dans le payload SSR recopié dans le HTML (RGPD).
+const { data: product, error } = await useAsyncData(
+  `product-${productId}`,
+  async (): Promise<PublicProduct> =>
+    toPublicProduct(
+      await $fetch<Product>(`/products/${productId}`, { baseURL: API_BASE }),
+    ),
 )
 
 // Identifiant inexistant : DummyJSON répond 404, on renvoie une vraie 404.
 if (error.value || !product.value) {
-  const notFound = error.value?.status === 404
+  const notFound = error.value?.statusCode === 404
   throw createError({
     status: notFound ? 404 : 500,
     statusText: notFound
@@ -137,6 +147,8 @@ function handleAddToCart(): void {
         </dl>
       </div>
     </div>
+
+    <ProductReviews :reviews="product.reviews" />
 
     <RecentlyViewed :exclude-id="product.id" />
   </article>
