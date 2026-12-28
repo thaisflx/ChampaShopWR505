@@ -26,6 +26,33 @@ export function toPublicReview(review: Review): PublicReview {
   }
 }
 
+/**
+ * La fiche produit sans les e-mails des avis : appliquée côté serveur,
+ * avant que les données partent dans le payload SSR (pages/produits/[id].vue).
+ */
+export function toPublicProduct<T extends { reviews: Review[] }>(
+  product: T,
+): Omit<T, 'reviews'> & { reviews: PublicReview[] } {
+  return { ...product, reviews: product.reviews.map(toPublicReview) }
+}
+
+/** Libellés des options de tri, dans l'ordre du menu. */
+export const REVIEW_SORT_LABELS: Record<ReviewSort, string> = {
+  date_desc: 'Plus récents',
+  date_asc: 'Plus anciens',
+  note_desc: 'Meilleure note',
+  note_asc: 'Moins bonne note',
+}
+
+/**
+ * 4 → « ★★★★☆ ». Note arrondie et bornée entre 0 et 5 : repeat() lève une
+ * erreur sur un nombre négatif, une note inattendue ne casse pas la page.
+ */
+export function formatStars(rating: number): string {
+  const full = Math.min(5, Math.max(0, Math.round(rating)))
+  return '★'.repeat(full) + '☆'.repeat(5 - full)
+}
+
 export function isRating(value: unknown): value is Rating {
   return RATINGS.some((rating) => rating === value)
 }
