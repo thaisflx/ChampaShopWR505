@@ -6,9 +6,11 @@ import {
   buildReviewQuery,
   computeRatingDistribution,
   filterReviews,
+  formatStars,
   parseReviewRatings,
   parseReviewSort,
   sortReviews,
+  toPublicProduct,
   toPublicReview,
   toggleRating,
 } from '../../utils/reviews'
@@ -58,6 +60,42 @@ describe('toPublicReview', () => {
     const serialized = JSON.stringify(fixtureReviews.map(toPublicReview))
     expect(serialized).not.toContain('@')
     expect(serialized).not.toContain('reviewerEmail')
+  })
+})
+
+describe('toPublicProduct', () => {
+  const product = { id: 1, title: 'Essence Mascara', reviews: fixtureReviews }
+
+  it('garde les champs du produit et tous les avis', () => {
+    const result = toPublicProduct(product)
+    expect(result.id).toBe(1)
+    expect(result.title).toBe('Essence Mascara')
+    expect(result.reviews).toHaveLength(fixtureReviews.length)
+  })
+
+  it('ne laisse aucune adresse e-mail dans les données envoyées au navigateur', () => {
+    // Ce qui part dans le payload SSR, c'est cet objet sérialisé en JSON.
+    const payload = JSON.stringify(toPublicProduct(product))
+    expect(payload).not.toContain('reviewerEmail')
+    expect(payload).not.toContain('@')
+  })
+
+  it('ne modifie pas le produit d’origine', () => {
+    toPublicProduct(product)
+    expect(product.reviews[0]).toHaveProperty('reviewerEmail')
+  })
+})
+
+describe('formatStars', () => {
+  it('affiche 5 étoiles, pleines puis vides', () => {
+    expect(formatStars(4)).toBe('★★★★☆')
+    expect(formatStars(5)).toBe('★★★★★')
+  })
+
+  it('borne une note inattendue entre 0 et 5', () => {
+    expect(formatStars(7)).toBe('★★★★★')
+    expect(formatStars(-1)).toBe('☆☆☆☆☆')
+    expect(formatStars(3.6)).toBe('★★★★☆')
   })
 })
 

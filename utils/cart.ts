@@ -91,8 +91,13 @@ export function eurosToCents(amount: number): number {
   return Math.round(amount * 100)
 }
 
+// Seuls ces champs sont lus : la fiche produit, dont les avis ont été
+// nettoyés (PublicProduct), peut ainsi être ajoutée au panier.
 export function productToCartItem(
-  product: Product,
+  product: Pick<
+    Product,
+    'id' | 'title' | 'category' | 'price' | 'thumbnail' | 'stock'
+  >,
 ): Omit<CartItem, 'quantity'> {
   return {
     productId: product.id,

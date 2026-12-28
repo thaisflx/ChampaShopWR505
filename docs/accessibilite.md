@@ -63,7 +63,7 @@ L'étape courante est lue dans `?etape=`. Chaque changement d'étape crée une e
 
 ## 6. Limites connues
 
-- Lighthouse n'a pas encore été mesuré sur le tunnel de commande. Cette partie est à compléter avec les rapports de Sherazade.
+- Lighthouse (mobile, build de production) : rapports dans `docs/lighthouse/`, accessibilité à 100 sur les pages et sur les 5 étapes du tunnel. Les étapes 3 à 5 sont mesurées en mode Instantané et non Navigation : leurs données ne sont qu'en mémoire (pas de cookie pour des données personnelles), donc un rechargement ramène à l'étape 1. Pour la même raison, l'URL de la confirmation reste `?etape=3` : la confirmation s'affiche dès qu'un numéro de commande existe.
 - Aucun test n'a été fait sous Windows avec NVDA.
 - Au premier chargement de /commande, le focus n'est pas placé sur le titre ; il l'est seulement à chaque changement d'étape.
 - Après « Retirer » dans le panier du tunnel, le focus n'est pas replacé (le bouton disparaît avec l'article).

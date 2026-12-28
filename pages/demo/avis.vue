@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PublicReview, Rating } from '~/types/reviews'
+import type { PublicReview } from '~/types/reviews'
 
 // Page de démonstration (hors navigation) : DummyJSON ne renvoie que
 // 3 avis par produit, trop peu pour juger l'histogramme. On affiche ici
@@ -21,13 +21,6 @@ const { data: reviews } = await useAsyncData<PublicReview[]>(
   },
   { default: () => [] },
 )
-
-const distribution = computed(() => computeRatingDistribution(reviews.value))
-const selected = ref<Rating[]>([])
-
-function onToggle(rating: Rating): void {
-  selected.value = toggleRating(selected.value, rating)
-}
 </script>
 
 <template>
@@ -35,28 +28,16 @@ function onToggle(rating: Rating): void {
     <h1>Démo des avis</h1>
     <p>
       Jeu de test de {{ reviews.length }} avis
-      (<code>tests/fixtures/reviews.json</code>).
+      (<code>tests/fixtures/reviews.json</code>) : la même section que sur les
+      fiches produit, avec tri, filtre et URL synchronisée.
     </p>
 
-    <ReviewHistogram
-      :distribution="distribution"
-      :selected="selected"
-      @toggle="onToggle"
-    />
-
-    <p>
-      Notes sélectionnées :
-      {{
-        selected.length > 0
-          ? selected.map(formatRatingLabel).join(', ')
-          : 'aucune (tous les avis)'
-      }}
-    </p>
+    <ProductReviews :reviews="reviews" />
   </section>
 </template>
 
 <style scoped>
 .demo-reviews {
-  max-width: 40rem;
+  max-width: 48rem;
 }
 </style>

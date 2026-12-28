@@ -1,9 +1,17 @@
 # ChampaShop
 
-Vitrine en ligne de la boutique fictive **ChampaShop** : catalogue, fiche produit, panier avec moteur de promotions et authentification. Projet fil rouge du cours de développement front avancé (WR505), construit sur trois semaines par itérations.
+Vitrine en ligne de la boutique fictive **ChampaShop** : catalogue, fiche produit avec avis clients, comparateur, produits vus récemment, panier avec moteur de promotions, authentification et tunnel de commande accessible. Projet fil rouge du cours de développement front avancé (WR505), construit sur trois semaines par itérations.
+
+## Liens
 
 - **Site déployé** : https://champa-shop-wr-505.vercel.app
+- **Dépôt** : https://github.com/thaisflx/ChampaShopWR505
 - **API** : [DummyJSON](https://dummyjson.com) (produits, authentification, paniers)
+- **Rapports Lighthouse** (mode mobile) : [`docs/lighthouse/`](docs/lighthouse/). Ce sont des fichiers HTML : les télécharger puis les ouvrir dans un navigateur.
+- **Compte rendu d'accessibilité** : [`docs/accessibilite.md`](docs/accessibilite.md)
+- **Historique des versions** : [`CHANGELOG.md`](CHANGELOG.md)
+- **Usage de l'IA** : [`docs/ai-usage/`](docs/ai-usage/)
+- **Démonstration des avis** (jeu de test de 60 avis) : `/demo/avis`, hors navigation
 
 ## Stack
 
@@ -12,7 +20,9 @@ Vitrine en ligne de la boutique fictive **ChampaShop** : catalogue, fiche produi
 | Nuxt 3 / Vue 3 (`<script setup>`) | Framework, rendu côté serveur (SSR)   |
 | TypeScript (mode strict)          | Typage, vérifié par `nuxi typecheck`  |
 | Pinia                             | Gestion d'état (panier, utilisateur)  |
+| Zod                               | Validation typée des formulaires      |
 | Vitest + `@vitest/coverage-v8`    | Tests unitaires et couverture         |
+| Playwright                        | Tests de bout en bout (navigateur)    |
 | ESLint (`@nuxt/eslint`)           | Qualité du code, `any` interdit       |
 | Prettier                          | Formatage automatique                 |
 | GitHub Actions                    | Intégration continue sur chaque PR    |
@@ -46,12 +56,38 @@ Le site est alors disponible sur http://localhost:3000.
 | `npm run typecheck`     | Vérification des types TypeScript               |
 | `npm run test`          | Tests unitaires Vitest                          |
 | `npm run test:coverage` | Tests avec rapport de couverture                |
+| `npm run test:e2e`      | Tests Playwright (après `npm run build`)        |
 
 Avant d'ouvrir une PR, lancez les mêmes vérifications que la CI :
 
 ```bash
 npm run format:check && npm run lint && npm run typecheck && npm run test
 ```
+
+## Architecture
+
+```
+pages/          Pages (routage par fichiers) : catalogue, fiche produit, comparateur,
+                panier, connexion, compte, commande, démo des avis
+components/     Composants d'affichage (cartes produit, histogramme, tableau comparatif…)
+composables/    useApi (appels authentifiés), useAuth (connexion, déconnexion)
+stores/         Stores Pinia : auth, panier, comparateur, vus récemment, tunnel de commande
+middleware/     auth : redirige vers /connexion?redirect=… si l'utilisateur n'est pas connecté
+plugins/        auth.server : charge l'utilisateur avant le rendu serveur
+utils/          Logique métier en fonctions pures (promotions, catalogue, avis, panier…)
+types/          Types TypeScript : réponses DummyJSON, avis, tunnel de commande
+tests/unit/     Tests Vitest des fonctions de utils/
+tests/e2e/      Tests Playwright sur le build de production
+tests/fixtures/ Jeu de données de test (60 avis)
+docs/           Accessibilité, rapports Lighthouse, usage de l'IA
+```
+
+Principes :
+
+- **Logique dans `utils/`, affichage dans les composants.** Les règles métier (prix, promotions, tri, filtres, répartition des notes, fusion des paniers, validation) sont des fonctions pures TypeScript, indépendantes de Vue, donc testées avec Vitest sans monter de composant.
+- **Rendu côté serveur (SSR).** Les pages chargent leurs données avec `useFetch` ou `useAsyncData` : le HTML arrive complet, lisible sans JavaScript et par les moteurs de recherche.
+- **L'URL comme source de vérité** pour tout ce qui doit pouvoir se partager ou survivre à un rechargement : page, recherche, filtres et tri du catalogue, produits comparés, tri et filtre des avis, étape du tunnel.
+- **Cookies plutôt que `localStorage`** pour le panier, le comparateur, les produits vus récemment et les jetons d'authentification : le serveur peut les lire, donc le premier rendu est déjà correct. Les données du tunnel de commande (adresse, téléphone) restent en mémoire uniquement.
 
 ## Conventions Git (GitFlow)
 
@@ -83,11 +119,11 @@ Format [Conventional Commits](https://www.conventionalcommits.org/fr/) :
 1. Chaque fonctionnalité a une **issue** assignée à une seule personne, avec des critères d'acceptation, un label et la milestone de la semaine.
 2. Créer la branche depuis `develop` à jour :
 
-```bash
+   ```bash
    git checkout develop
    git pull origin develop
    git checkout -b feature/<n°>-<desc>
-```
+   ```
 
 3. Ouvrir la PR vers `develop` en remplissant le template (`Closes #<n°>`). La CI doit être verte.
 4. Au moins **une review approuvée** d'un coéquipier, avec des commentaires argumentés.
@@ -106,17 +142,22 @@ Le workflow `.github/workflows/ci.yml` s'exécute sur chaque PR et chaque push v
 2. Vérification du formatage (Prettier)
 3. Lint (ESLint)
 4. Typecheck
-5. Tests avec couverture
+5. Tests avec couverture (seuil bloquant de 90 % sur `utils/promotions.ts`)
 6. Build
-   Une PR ne peut pas être mergée si une étape échoue.
+
+Un second job, `e2e (Playwright)`, construit le site et lance les tests de bout en bout sur le build de production (`node .output/server/index.mjs`) : parcours invité → connexion → fusion du panier → commande, erreur de connexion, avis sans adresse e-mail dans le HTML.
+
+Une PR ne peut pas être mergée si une étape échoue.
 
 ## Équipe et répartition
 
-| Membre    | Semaine 1                                                               |
-| --------- | ----------------------------------------------------------------------- |
-| Houroiti  | F1 Catalogue (pagination, états, recherche, filtres, tri, prix)         |
-| Thaïs     | F3 Panier, F4 Moteur de promotions, mise en place du projet et de la CI |
-| Sherazade | F2 Fiche produit, F5 Authentification DummyJSON                         |
+| Membre    | Semaine 1                                                               | Semaine 2                                                                                          | Semaine 3 (trinôme)                                                                                                                                                    |
+| --------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Houroiti  | F1 Catalogue (pagination, états, recherche, filtres, tri, prix)         | F6 Page `/comparer` (URL source de vérité, tableau accessible, meilleures valeurs, copier le lien) | Étudiant A : F8 Avis (tri, filtre, répartition à 100 %, histogramme SVG, section sur la fiche produit, aucun e-mail dans le HTML), tests Vitest et Playwright des avis |
+| Thaïs     | F3 Panier, F4 Moteur de promotions, mise en place du projet et de la CI | F6 Sélection du comparateur (bouton, barre, cookie `compare`), release v0.2.0                      | Étudiante B : F9 Tunnel de commande (validation Zod, 5 étapes, accessibilité des formulaires, `docs/accessibilite.md`), hotfix v0.2.1, release v1.0.0                  |
+| Sherazade | F2 Fiche produit, F5 Authentification DummyJSON                         | F7 Vus récemment, thème global du site                                                             | Étudiante C : fusion du panier à la connexion, tests Playwright et job CI, rapports Lighthouse, couverture Vitest sur `utils/`                                         |
+
+Chaque PR a été relue et approuvée par au moins un autre membre avant son merge.
 
 ## Choix techniques
 
@@ -154,6 +195,18 @@ L'histogramme des avis affiche un pourcentage entier par note. En arrondissant c
 3. ces points sont donnés un par un aux notes dont la partie décimale perdue est la plus grande. À égalité, la meilleure note passe en premier, pour un résultat toujours identique.
 
 Exemple avec le jeu de test (`tests/fixtures/reviews.json`, 60 avis) : 36,67 / 28,33 / 15 / 11,67 / 8,33 donnent 36 / 28 / 15 / 11 / 8 = 98 %. Les deux points manquants vont aux restes de 0,67 (5★ et 2★), soit 37 / 28 / 15 / 12 / 8 = 100 %. Sans aucun avis, tous les pourcentages valent 0.
+
+### Avis : aucune adresse e-mail dans le HTML
+
+DummyJSON renvoie l'adresse e-mail des auteurs d'avis. La masquer dans le template ne suffit pas : avec le SSR, les données chargées par `useAsyncData` sont aussi recopiées dans le HTML (le payload qui sert à l'hydratation). La fiche produit passe donc par `toPublicProduct` **dans la fonction de chargement**, qui tourne côté serveur au premier affichage : l'adresse n'entre jamais dans le payload. `toPublicReview` recopie une liste blanche de champs plutôt que de supprimer `reviewerEmail`, pour qu'un futur champ sensible ne fuite pas par accident. Un test Playwright vérifie que le HTML de `/produits/1` ne contient aucune adresse.
+
+Limite : lors d'une navigation côté client (depuis le catalogue), c'est le navigateur qui interroge DummyJSON et reçoit sa réponse brute. Seul un proxy côté serveur (`server/api/`) l'éviterait ; nous ne l'avons pas fait, car il active les routes typées de Nitro et casse le typage générique de `$fetch<T>` dans `useApi`.
+
+### Avis : tri et filtre dans l'URL, sans appel réseau
+
+Le tri et le filtre sont lus dans l'URL (`?avis_tri=note_desc&avis_notes=4,5`) et modifiés avec `router.replace` : un lien partagé garde la sélection, et chaque clic ne crée pas d'entrée d'historique. Les avis sont déjà chargés avec le produit, donc trier et filtrer se fait en mémoire. La clé de la page produit est `route.path` (et non `route.fullPath`, qui contient la query) : changer `?avis_tri=` ne recrée pas la page, ce qui évite un nouvel appel à l'API et le retour en haut de page.
+
+La page `/demo/avis` (hors navigation) affiche la même section avec le jeu de test de 60 avis, chargé uniquement côté serveur.
 
 ## Limites connues
 
