@@ -22,14 +22,19 @@
 - Fusion du panier invité et du panier du compte à la connexion, avec message annoncé (#72).
 - Une quantité décimale ou vide est ignorée au lieu de retirer le produit (#89).
 
-### Avis (F8, logique et histogramme)
+### Avis clients (F8)
 
-- Tri, filtre et répartition des notes en pourcentages entiers qui totalisent 100 % (méthode du plus fort reste), e-mail retiré des avis.
-- Histogramme SVG accessible (un bouton par note, aria-pressed), visible sur la page de démonstration /demo/avis.
+- Section « Avis clients » sur la fiche produit avec tri et filtre dans l'URL (avis_tri, avis_notes).
+- Histogramme SVG accessible (un bouton par note, aria-pressed).
+- Répartition en pourcentages entiers qui totalisent 100 % (plus fort reste).
+- Adresse e-mail retirée des avis côté serveur.
 
 ### Qualité
 
-- Couverture Vitest sur utils/ avec seuil sur promotions.ts, rapports Lighthouse (docs/lighthouse/), test Playwright en CI.
+- Couverture Vitest sur utils/ avec seuil sur promotions.ts.
+- Test Playwright du parcours complet invité, connexion, fusion, commande, joué en CI.
+- Rapports Lighthouse (docs/lighthouse/) pour l'accueil, le catalogue, la fiche produit, le comparateur et les 5 étapes du tunnel.
+- README final (architecture, rôles, liens).
 
 ## v0.2.1 — Hotfix
 
